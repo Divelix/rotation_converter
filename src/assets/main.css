@@ -1,59 +1,48 @@
 @import './base.css';
-
 #app {
-  max-width: 1280px;
-  padding: 0 12px 24px;
-  margin: 0 auto;
-  font-weight: normal;
+  max-width: 1200px;
+  margin: auto;
+  padding: 0 clamp(12px, 3vw, 32px) 32px;
 }
-
-h1 {
-  color: var(--c-text-accent);
-  user-select: none;
+.panel,
+dialog {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 2px 4px #17203305;
+  color: var(--ink);
 }
-
-h2 {
-  color: var(--c-text-accent);
-  user-select: none;
+.bar {
+  display: flex;
+  align-items: center;
 }
-
-:focus-visible {
-  outline: 3px solid var(--c-text-accent);
-  outline-offset: 3px;
+.bar h2,
+.bar h1 {
+  margin-right: auto;
 }
-
-::selection {
-  background-color: var(--c-selection);
+dialog {
+  width: min(480px, 95vw);
+  padding: 20px;
+  max-height: 90dvh;
 }
-
-.tooltip {
-  position: relative;
-  display: inline-block;
+dialog::backdrop {
+  background: #090f2266;
 }
-
-.tooltip .tooltiptext {
-  line-height: 1.2;
-  visibility: hidden;
-  pointer-events: none;
-  width: 120px;
-  background-color: var(--c-bg-tooltip);
-  color: var(--c-text-tooltip);
-  text-align: center;
-  padding: 5px 0;
-  border-radius: 6px;
-  position: absolute;
-  right: 0;
-  bottom: 100%;
-  z-index: 1;
+body:has(dialog[open]) {
+  overflow: hidden;
 }
-
-.tooltip:hover .tooltiptext {
-  visibility: visible;
+button.primary,
+button.primary:hover:enabled {
+  background: #4f46e5;
+  color: white;
+  padding: 0 14px;
 }
-
-@media (max-width: 580px) {
-  .tooltip .tooltiptext {
-    right: auto;
-    left: 0;
-  }
+button.primary:hover:enabled {
+  background: #4338ca;
+}
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
 }

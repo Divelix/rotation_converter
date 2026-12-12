@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Plus, Minus } from 'lucide-vue-next'
 import { useRotation } from '@/composables/useRotation'
 import type { Axis } from '@/types'
 
@@ -7,88 +8,50 @@ const { currAxis, rotate } = useRotation()
 </script>
 
 <template>
-  <div class="axis_container" :class="[axis, { active: axis === currAxis }]">
-    <button
-      class="plus"
-      :aria-label="'Rotate ' + axis.toUpperCase() + ' positive'"
-      @click="rotate(1, axis)"
-    >
-      +
+  <div :style="{ '--axis': 'var(--c-' + axis + ')' }" :class="{ active: axis === currAxis }">
+    <button :aria-label="'Rotate ' + axis.toUpperCase() + ' negative'" @click="rotate(-1, axis)">
+      <Minus />
     </button>
-    <div class="label">
-      <span>{{ axis.toUpperCase() }}</span>
-    </div>
-    <button
-      class="minus"
-      :aria-label="'Rotate ' + axis.toUpperCase() + ' negative'"
-      @click="rotate(-1, axis)"
-    >
-      -
+    <span>{{ axis.toUpperCase() }}</span>
+    <button :aria-label="'Rotate ' + axis.toUpperCase() + ' positive'" @click="rotate(1, axis)">
+      <Plus />
     </button>
   </div>
 </template>
-
 <style scoped>
 div {
-  font-size: 16pt;
   display: flex;
-  flex-direction: column;
-  text-align: center;
+  align-items: center;
+  justify-content: space-between;
+  background: color-mix(in srgb, var(--axis) 8%, var(--panel));
+  color: var(--axis);
+  border-radius: 10px;
+  font-weight: 700;
 }
-
-.axis_container {
-  border-radius: 24px;
-  width: 44px;
-}
-
 .active {
-  box-shadow: 0 0 0 3px var(--c-text-accent);
+  box-shadow: inset 0 0 0 1.5px var(--axis);
 }
-
 button {
-  font-size: 24pt;
-  padding-left: 10px;
-  padding-right: 10px;
-  color: black;
+  color: inherit;
+  flex: 1;
   min-height: 44px;
-  border-width: 0px;
-  cursor: pointer;
 }
-
-.plus {
-  border-radius: 50% 50% 0% 0%;
+button:hover:enabled {
+  color: inherit;
+  background: color-mix(in srgb, var(--axis) 12%, transparent);
 }
-
-.minus {
-  border-radius: 0% 0% 50% 50%;
-}
-
-.label span {
-  color: var(--c-text-accent);
-}
-
-.x .label {
-  background-color: var(--c-bg-quat-x);
-}
-
-.x button {
-  background-color: var(--c-x);
-}
-
-.y .label {
-  background-color: var(--c-bg-quat-y);
-}
-
-.y button {
-  background-color: var(--c-y);
-}
-
-.z .label {
-  background-color: var(--c-bg-quat-z);
-}
-
-.z button {
-  color: white;
-  background-color: var(--c-z);
+@container (max-width:319px) {
+  div {
+    flex-wrap: wrap;
+  }
+  span {
+    order: -1;
+    text-align: center;
+    width: 100%;
+    padding-top: 3px;
+  }
+  button {
+    min-width: 50%;
+  }
 }
 </style>

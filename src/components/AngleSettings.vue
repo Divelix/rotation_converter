@@ -12,13 +12,11 @@ const { isEditing } = useEditors()
 <template>
   <div class="settings">
     <label v-if="order">
-      Order
       <select v-model="order" :disabled="isEditing" aria-label="Euler order">
         <option v-for="name in eulerOrders" :key="name">{{ name }}</option>
       </select>
     </label>
     <label>
-      Units
       <select
         v-model="unit"
         :disabled="isEditing"
@@ -34,16 +32,6 @@ const { isEditing } = useEditors()
 <style scoped>
 .settings {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.75em;
-  justify-content: center;
-}
-select {
-  color: var(--c-text-accent);
-  background: var(--c-btn-bg);
-  border: 1px solid var(--c-btn-border);
-  border-radius: 6px;
-  padding: 0.3em;
-  font: inherit;
+  gap: 6px;
 }
 </style>

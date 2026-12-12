@@ -4,11 +4,7 @@ import { useEditors } from '@/composables/useEditors'
 import { useRotation } from '@/composables/useRotation'
 import { serialize, defaultSettings, type Representation } from '@/utils/format'
 import type { ParseResult } from '@/utils/rotation'
-import ActionButton from './ActionButton.vue'
-import IconCopy from './icons/IconCopy.vue'
-import IconEdit from './icons/IconEdit.vue'
-import IconYes from './icons/IconYes.vue'
-import IconNo from './icons/IconNo.vue'
+import { Check, ChevronDown, Copy, Pencil } from 'lucide-vue-next'
 
 const props = defineProps<{
   title: string
@@ -17,12 +13,15 @@ const props = defineProps<{
   normalize?: (text: string) => string | undefined
 }>()
 const id = Symbol()
-const { settings, active, isEditing, copy, notify, clear } = useEditors()
+const { settings, active, isEditing, copy, toast, clear } = useEditors()
 const { applyRotation } = useRotation()
 const editing = computed(() => active.value === id)
 const draft = ref('')
-const invalid = ref(false)
-const editButton = ref<InstanceType<typeof ActionButton>>()
+const collapsed = ref(false)
+const dialog = ref<HTMLDialogElement>()
+const error = ref('')
+const copied = computed(() => toast.value?.copied === props.title)
+const editButton = ref<HTMLButtonElement>()
 const textarea = ref<HTMLTextAreaElement>()
 const preview = computed(() => editing.value && props.normalize?.(draft.value))
 
@@ -31,8 +30,9 @@ function open() {
   clear()
   active.value = id
   draft.value = serialize(props.data, { ...defaultSettings, order: settings.order })
-  invalid.value = false
+  error.value = ''
   nextTick(() => {
+    dialog.value?.showModal()
     textarea.value?.focus()
     textarea.value?.select()
   })
@@ -40,6 +40,7 @@ function open() {
 
 function close() {
   clear()
+  dialog.value?.close()
   active.value = undefined
   nextTick(() => editButton.value?.focus())
 }
@@ -48,8 +49,7 @@ function apply() {
   if (!editing.value) return
   const result = props.parse(draft.value)
   if ('error' in result) {
-    invalid.value = true
-    notify(result.error, true)
+    error.value = result.error
     return
   }
   applyRotation(result.quaternion)
@@ -63,113 +63,165 @@ function applyNormalization() {
 }
 
 function clearError() {
-  invalid.value = false
+  error.value = ''
   clear()
 }
 </script>
 
 <template>
-  <section class="representation">
-    <h2>{{ title }}</h2>
-    <slot name="settings" />
-    <div class="content" v-if="editing">
-      <div class="draft">
-        <textarea
-          ref="textarea"
-          v-model="draft"
-          :aria-label="title"
-          :aria-invalid="invalid"
-          @input="clearError"
-        ></textarea>
-        <div v-if="preview" class="preview">
-          <button @click="applyNormalization">Normalize</button>
-          <code>{{ preview }}</code>
-        </div>
-      </div>
-      <div class="action-buttons">
-        <ActionButton :aria-label="'Apply ' + title" @click="apply"><IconYes /></ActionButton>
-        <ActionButton :aria-label="'Cancel ' + title" @click="close"><IconNo /></ActionButton>
-      </div>
+  <section class="panel">
+    <div class="bar">
+      <h2>
+        <button :aria-expanded="!collapsed" @click="collapsed = !collapsed">
+          {{ title }}<ChevronDown />
+        </button>
+      </h2>
+      <div class="options" v-if="$slots.settings" v-show="!collapsed"><slot name="settings" /></div>
+      <button
+        ref="editButton"
+        :aria-label="'Edit ' + title"
+        title="Edit"
+        :disabled="isEditing"
+        @click="open"
+      >
+        <Pencil />
+      </button>
+      <button
+        :aria-label="'Copy ' + title"
+        title="Copy"
+        :disabled="isEditing"
+        @click="copy(serialize(data, settings), title)"
+      >
+        <Check v-if="copied" class="check" /><Copy v-else />
+      </button>
     </div>
-    <div class="content" v-else>
-      <slot />
-      <div class="action-buttons">
-        <ActionButton
-          :aria-label="'Copy ' + title"
-          :disabled="isEditing"
-          @click="copy(serialize(data, settings), title)"
-          ><IconCopy
-        /></ActionButton>
-        <ActionButton
-          ref="editButton"
-          :aria-label="'Edit ' + title"
-          :disabled="isEditing"
-          @click="open"
-          ><IconEdit
-        /></ActionButton>
+    <div class="content" v-show="!collapsed"><slot /></div>
+    <dialog v-if="editing" ref="dialog" :aria-label="'Edit ' + title" @cancel.prevent="close">
+      <h2>Edit {{ title }}</h2>
+      <slot name="settings" />
+      <textarea
+        ref="textarea"
+        v-model="draft"
+        :aria-label="title"
+        :aria-invalid="!!error"
+        @input="clearError"
+      ></textarea>
+      <p v-if="error" role="alert">{{ error }}</p>
+      <div v-if="preview" class="preview">
+        <button @click="applyNormalization">Normalize</button><code>{{ preview }}</code>
       </div>
-    </div>
+      <div class="footer">
+        <button :aria-label="'Cancel ' + title" @click="close">Cancel</button>
+        <button class="primary" :aria-label="'Apply ' + title" @click="apply">Apply</button>
+      </div>
+    </dialog>
   </section>
 </template>
-
 <style scoped>
-.representation {
-  background-color: var(--c-bg-accent);
-  border-radius: var(--cont-border-radius);
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+section {
+  padding: 10px 16px 16px;
+  container-type: inline-size;
 }
-
+section:has([aria-expanded='false']) {
+  padding-bottom: 10px;
+}
+.bar {
+  flex-wrap: wrap;
+}
+h2 button {
+  color: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+}
+h2 svg {
+  width: 15px;
+  color: var(--muted);
+}
+[aria-expanded='false'] svg {
+  transform: rotate(-90deg);
+}
+.bar > button svg {
+  width: 16px;
+}
+.options {
+  margin-right: 8px;
+}
 .content {
-  width: 100%;
-  justify-content: center;
-  display: flex;
-  gap: 1em;
-  align-items: center;
+  padding-top: 10px;
 }
-
-.draft {
-  width: min(100%, 360px);
-  min-width: 0;
-  overflow-wrap: anywhere;
+.check {
+  color: var(--c-y);
 }
-
+dialog h2 {
+  margin-bottom: 10px;
+}
 textarea {
-  resize: vertical;
-  background-color: var(--c-btn-bg);
-  border: 1px solid var(--c-btn-border);
-  border-radius: 10px;
-  color: var(--c-text-accent);
+  display: block;
   width: 100%;
   height: 120px;
-  padding: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--page);
+  resize: vertical;
+  font: 16px/1.6 monospace;
+  margin: 12px 0;
 }
-
-.preview {
-  display: grid;
-  gap: 5px;
-  color: var(--c-text-accent);
-}
-
-.action-buttons {
-  display: flex;
-  flex-direction: column;
-  gap: 1em;
-}
-
 textarea[aria-invalid='true'] {
   border-color: var(--c-error);
 }
-
-@media (max-width: 580px) {
-  .content {
-    flex-direction: column;
+p {
+  color: var(--c-error);
+}
+.preview {
+  display: grid;
+  overflow-wrap: anywhere;
+  gap: 6px;
+}
+.preview button {
+  color: var(--accent);
+}
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+.footer button {
+  padding: 0 20px;
+}
+@container (max-width:415px) {
+  .options:has(select + small),
+  .options:has(label + label) {
+    order: 1;
+    width: 100%;
+    margin: 2px 0 0;
   }
-
-  .action-buttons {
-    flex-direction: row;
+}
+@container (max-width:312px) {
+  .options {
+    order: 1;
+    width: 100%;
+    margin: 2px 0 0;
+  }
+}
+@media (max-width: 700px) {
+  section {
+    padding: 4px 12px 14px;
+  }
+  .content {
+    padding-top: 6px;
+  }
+  dialog {
+    width: 100%;
+    max-width: 100%;
+    margin: auto 0 0;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+  .footer button {
+    flex: 1;
   }
 }
 </style>

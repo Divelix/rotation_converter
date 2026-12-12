@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import IconPi from './icons/IconPi.vue'
+import { Plus, Minus } from 'lucide-vue-next'
 import { useRotation } from '@/composables/useRotation'
 import { fromRadians, type AngleUnit } from '@/utils/angles'
 
@@ -27,23 +27,17 @@ watch([unit, snapMode], () => {
 
 <template>
   <label>
-    Snap
+    <span class="caption">Snap</span>
     <select aria-label="Snap mode" v-model="snapMode">
       <option value="fraction">π/n</option>
       <option value="custom">Custom</option>
     </select>
   </label>
   <template v-if="snapMode === 'fraction'">
-    <div class="frac">
-      <div class="pi">
-        <IconPi :class="{ active: isAlt }" />
-      </div>
-      <hr :class="{ active_hr: isAlt }" />
-      <div class="denom" :class="{ active: isAlt }">{{ snapDenom }}</div>
-    </div>
-    <div class="buttons">
-      <button class="plus" aria-label="Increase snap size" @click="adjustSnap(1)">+</button>
-      <button class="minus" aria-label="Decrease snap size" @click="adjustSnap(-1)">-</button>
+    <div class="buttons" :class="{ active: isAlt }">
+      <button aria-label="Decrease snap size" @click="adjustSnap(-1)"><Minus /></button>
+      <span>π/{{ snapDenom }}</span>
+      <button aria-label="Increase snap size" @click="adjustSnap(1)"><Plus /></button>
     </div>
   </template>
   <template v-else>
@@ -70,77 +64,46 @@ watch([unit, snapMode], () => {
 </template>
 
 <style scoped>
-input,
-select {
-  color: var(--c-text-accent);
-  background: var(--c-btn-bg);
-  border: 1px solid var(--c-btn-border);
-  border-radius: 6px;
-  padding: 0.3em;
-  font: inherit;
+label,
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
 }
-
+.buttons {
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.buttons span {
+  min-width: 34px;
+  text-align: center;
+  color: var(--ink);
+  font-weight: 600;
+}
+.active {
+  border-color: var(--accent);
+}
 input {
   width: 6em;
+  font-size: 16px;
 }
 small {
   flex-basis: 100%;
   text-align: center;
+  color: var(--c-error);
 }
-.frac {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1;
-  gap: 0.2em;
-  user-select: none;
-}
-
-.pi {
-  width: 15px;
-  height: 15px;
-}
-
-hr {
-  width: 100%;
-  border: 1px solid var(--c-text-main);
-}
-
-.active_hr {
-  border-color: var(--c-text-accent);
-}
-
-.active {
-  color: var(--c-text-accent);
-}
-
-.buttons {
-  display: flex;
-}
-
-button {
-  min-width: 44px;
-  min-height: 32px;
-  font-size: 12pt;
-  cursor: pointer;
-  color: var(--c-text-main);
-  border: 1px solid var(--c-btn-border);
-  background-color: var(--c-btn-bg);
-}
-
-button:hover {
-  background-color: var(--c-btn-bg-hover);
-}
-
-button:active {
-  background-color: var(--c-btn-bg-active);
-}
-
-.plus {
-  border-radius: 16px 0 0 16px;
-}
-
-.minus {
-  border-radius: 0 16px 16px 0;
+@container (max-width:410px) {
+  .caption {
+    display: none;
+  }
+  label select {
+    padding-inline: 3px;
+  }
+  input {
+    width: 5em;
+  }
 }
 </style>

@@ -6,7 +6,7 @@ export function createEditors() {
   const settings = reactive({ ...defaultSettings })
   const active = shallowRef<symbol>()
   const isEditing = computed(() => active.value !== undefined)
-  const toast = shallowRef<{ id: number; message: string; error: boolean }>()
+  const toast = shallowRef<{ id: number; message: string; error: boolean; copied?: string }>()
   let timer: ReturnType<typeof setTimeout> | undefined
   let revision = 0
 
@@ -16,9 +16,9 @@ export function createEditors() {
     toast.value = undefined
   }
 
-  function notify(message: string, error = false) {
+  function notify(message: string, error = false, copied?: string) {
     clear()
-    toast.value = { id: revision, message, error }
+    toast.value = { id: revision, message, error, copied }
     timer = setTimeout(clear, 2500)
   }
 
@@ -27,7 +27,7 @@ export function createEditors() {
     const request = revision
     try {
       await navigator.clipboard.writeText(text)
-      if (request === revision) notify(`Copied ${label} to clipboard`)
+      if (request === revision) notify(`Copied ${label} to clipboard`, false, label)
     } catch {
       if (request === revision) notify('Could not copy. Check clipboard access.', true)
     }

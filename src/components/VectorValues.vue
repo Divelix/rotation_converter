@@ -7,22 +7,36 @@ defineProps<{ values: readonly number[]; labels: readonly string[] }>()
 <template>
   <div class="values">
     <div v-for="(label, i) in labels" :key="label">
+      <div :class="label[0].toLowerCase()">{{ label }}</div>
       <RotationNumber :value="values[i]" />
-      <div>{{ label }}</div>
     </div>
   </div>
 </template>
-
 <style scoped>
 .values {
   display: flex;
-  gap: 0.4em;
-  font-size: clamp(16px, 5vw, 24px);
+  justify-content: space-around;
   text-align: center;
+  padding: 6px 0;
+  background: var(--page);
+  border-radius: 10px;
 }
-
+.values > div {
+  flex: 1;
+}
 .values > div > div {
-  color: var(--c-text-accent);
-  font-size: 1rem;
+  font-size: 12px;
+  font-weight: 650;
+  margin-bottom: 3px;
+  color: var(--muted);
+}
+.values > div > .x {
+  color: var(--c-x);
+}
+.values > div > .y {
+  color: var(--c-y);
+}
+.values > div > .z {
+  color: var(--c-z);
 }
 </style>

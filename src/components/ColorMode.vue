@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useToggle } from '@vueuse/core'
-import IconMoon from './icons/IconMoon.vue'
-import IconSun from './icons/IconSun.vue'
+import { Moon, Sun } from 'lucide-vue-next'
 import { useTheme } from '@/composables/useTheme'
 
 const isDark = useTheme()
@@ -9,25 +8,7 @@ const toggleDark = useToggle(isDark)
 </script>
 
 <template>
-  <div class="mode">
-    <button aria-label="Dark mode" :aria-pressed="isDark" @click="toggleDark()">
-      <IconMoon v-if="isDark" />
-      <IconSun v-else />
-    </button>
-  </div>
+  <button aria-label="Dark mode" title="Toggle theme" :aria-pressed="isDark" @click="toggleDark()">
+    <Sun v-if="isDark" /><Moon v-else />
+  </button>
 </template>
-
-<style scoped>
-.mode {
-  display: flex;
-}
-
-button {
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 50%;
-  background-color: transparent;
-  cursor: pointer;
-}
-</style>

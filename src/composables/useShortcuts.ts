@@ -97,7 +97,13 @@ export function useShortcuts(reset: () => void) {
   const { isEditing } = useEditors()
   const { keydown, keyup, blur, alt } = createShortcuts(useRotation(), reset)
   useEventListener(window, 'keydown', (event) => {
-    if (event.defaultPrevented || isEditing.value || event.isComposing) return
+    if (
+      document.querySelector('dialog[open]') ||
+      event.defaultPrevented ||
+      isEditing.value ||
+      event.isComposing
+    )
+      return
     const target = event.target
     if (target instanceof HTMLElement) {
       if (
@@ -105,7 +111,7 @@ export function useShortcuts(reset: () => void) {
         target.matches('textarea, select, input:not([type=checkbox])')
       )
         return
-      if (event.code === 'Space' && target.closest('button, input, a')) return
+      if (event.code === 'Space' && target.closest('button, input, a, summary')) return
     }
     if (keydown(event)) event.preventDefault()
   })

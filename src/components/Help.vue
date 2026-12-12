@@ -1,19 +1,18 @@
 <script setup lang="ts">
 import { shallowRef } from 'vue'
-import IconQuestion from './icons/IconQuestion.vue'
+import { CircleHelp, X } from 'lucide-vue-next'
 
-const active = shallowRef(false)
+const dialog = shallowRef<HTMLDialogElement>()
 </script>
 
 <template>
-  <div class="help btn">
-    <button aria-label="Help" :aria-expanded="active" @click="active = !active">
-      <IconQuestion />
-    </button>
-  </div>
-  <div class="help content" v-if="active">
-    <div class="hotkeys">
-      <h2>Hotkeys</h2>
+  <button aria-label="Help" @click="dialog?.showModal()"><CircleHelp />Help</button>
+  <Teleport to="body"
+    ><dialog ref="dialog" aria-label="Help">
+      <div class="bar">
+        <h2>Keyboard shortcuts</h2>
+        <button aria-label="Close help" @click="dialog?.close()"><X /></button>
+      </div>
       <table>
         <tr class="header-row">
           <td>Action</td>
@@ -76,8 +75,6 @@ const active = shallowRef(false)
           <td>Ctrl/Cmd + Shift + Z or Ctrl + Y</td>
         </tr>
       </table>
-    </div>
-    <div>
       <p>
         Enter axis-angle as [x, y, z, angle] with a unit axis in the selected angle units. A
         rotation vector is the axis multiplied by the angle in radians.
@@ -101,61 +98,23 @@ const active = shallowRef(false)
         to orbit the camera.
       </p>
       <p>Use the wheel over the preview to rotate the selected axis.</p>
-    </div>
-  </div>
+    </dialog></Teleport
+  >
 </template>
-
 <style scoped>
-button {
-  width: 50px;
-  height: 50px;
-  padding: 0 15px 0 15px;
-  border: 1px solid var(--c-btn-border);
-  background-color: var(--c-btn-bg);
-  border-radius: 50%;
-  cursor: pointer;
-  z-index: 2;
-}
-
-button:hover {
-  background-color: var(--c-btn-bg-hover);
-}
-
-button:active {
-  background-color: var(--c-btn-bg-active);
-}
-
-.content {
-  position: absolute;
-  z-index: 2;
-  top: 100%;
-  right: 0;
-  width: min(100%, 420px);
-  max-height: 70dvh;
-  overflow: auto;
-  color: var(--c-text-help);
-  border-radius: var(--cont-border-radius);
-  border: 1px solid var(--c-table-border);
-  background-color: var(--c-table-bg);
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-}
-
 table {
-  width: 100%;
   border-collapse: collapse;
-  line-height: 1;
-  color: var(--c-text-help);
+  width: 100%;
 }
-
-.header-row {
-  color: var(--c-text-accent);
-  background-color: var(--c-table-header);
-}
-
 td {
-  border: 1px solid var(--c-table-border);
-  padding: 10px;
+  padding: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.header-row {
+  color: var(--muted);
+  background: var(--page);
+}
+p {
+  margin-top: 14px;
 }
 </style>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Link2 } from 'lucide-vue-next'
 import { onMounted } from 'vue'
 import { useEventListener } from '@vueuse/core'
 import { useEditors } from '@/composables/useEditors'
@@ -32,26 +33,34 @@ useEventListener(window, 'hashchange', () => loadRotation())
 </script>
 
 <template>
-  <button :disabled="isEditing" @click="copyLink">Copy link</button>
+  <button
+    class="share"
+    aria-label="Copy link"
+    title="Copy link"
+    :disabled="isEditing"
+    @click="copyLink"
+  >
+    <Link2 /><span>Copy link</span>
+  </button>
 </template>
-
 <style scoped>
-button {
-  background: var(--c-btn-bg);
-  color: var(--c-text-accent);
-  border: 1px solid var(--c-btn-border);
-  border-radius: var(--cont-border-radius);
-  font: inherit;
-  padding: 0.5rem 0.75rem;
-  cursor: pointer;
+.share {
+  color: var(--accent);
 }
-
-button:hover {
-  background: var(--c-btn-bg-hover);
+@media (min-width: 701px) {
+  .share {
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    margin-right: 8px;
+  }
+  .share:hover {
+    background: var(--hover);
+  }
 }
-
-button:disabled {
-  opacity: 0.5;
-  cursor: default;
+@media (max-width: 700px) {
+  span {
+    display: none;
+  }
 }
 </style>

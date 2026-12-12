@@ -7,18 +7,16 @@ const rounded = computed(() => Number(props.value.toFixed(DISPLAY_PRECISION)))
 </script>
 
 <template>
-  <span :class="{ one: Math.abs(rounded) === 1 }">{{ rounded.toFixed(DISPLAY_PRECISION) }}</span>
+  <span>{{ rounded.toFixed(DISPLAY_PRECISION) }}</span>
 </template>
-
 <style scoped>
 span {
   display: inline-block;
-  min-width: 6ch;
-  text-align: right;
+  font:
+    500 clamp(13px, 4cqw, 18px)/1.6 ui-monospace,
+    'SFMono-Regular',
+    Consolas,
+    monospace;
   font-variant-numeric: tabular-nums;
-}
-
-.one {
-  color: var(--c-text-accent);
 }
 </style>

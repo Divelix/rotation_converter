@@ -22,9 +22,9 @@ export function createFrames() {
   fixed.add(rotating)
 
   const axes = [
-    { name: 'X', direction: new Vector3(1, 0, 0), color: 0xff0000 },
-    { name: 'Y', direction: new Vector3(0, 1, 0), color: 0x00ff00 },
-    { name: 'Z', direction: new Vector3(0, 0, 1), color: 0x0000ff },
+    { name: 'X', direction: new Vector3(1, 0, 0), color: 0xef4444 },
+    { name: 'Y', direction: new Vector3(0, 1, 0), color: 0x16a34a },
+    { name: 'Z', direction: new Vector3(0, 0, 1), color: 0x3b82f6 },
   ]
   const up = new Vector3(0, 1, 0)
   for (const { direction, color } of axes) {
@@ -98,7 +98,7 @@ export function createRotationScene(
 ) {
   let renderer: WebGLRenderer
   try {
-    renderer = new WebGLRenderer({ canvas, antialias: true })
+    renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true })
   } catch {
     return null
   }
@@ -132,7 +132,7 @@ export function createRotationScene(
   }
 
   function setTheme(dark: boolean) {
-    renderer.setClearColor(dark ? 0x222222 : 0xd8d8d8)
+    renderer.setClearColor(dark ? 0x0f1117 : 0xf5f7fa, 0)
     requestRender()
   }
 

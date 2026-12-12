@@ -29,12 +29,15 @@ const rows = computed(() => [0, 3, 6].map((i) => rotMat.value.slice(i, i + 3)))
 
 <style scoped>
 table {
-  user-select: none;
-  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 0;
+  border-radius: 10px;
+  background: var(--page);
+  padding: 6px;
 }
-
 td {
-  padding: 8px;
-  font-size: clamp(18px, 6vw, 26px);
+  text-align: center;
+  padding: 3px 0;
 }
 </style>

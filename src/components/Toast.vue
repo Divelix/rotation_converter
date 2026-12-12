@@ -18,15 +18,17 @@ const { toast } = useEditors()
   pointer-events: none;
   z-index: 3;
   left: 50%;
-  bottom: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  width: max-content;
+  max-width: 90vw;
   transform: translate(-50%, 0);
 }
 
 .toast {
-  background-color: green;
+  background-color: #222b41;
   color: #fff;
-  padding: 20px;
-  border-radius: 20px;
+  padding: 10px 16px;
+  border-radius: 10px;
   text-align: center;
   max-width: 400px;
   margin: 0 auto;
