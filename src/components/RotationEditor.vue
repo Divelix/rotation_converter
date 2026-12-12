@@ -21,6 +21,7 @@ const { applyRotation } = useRotation()
 const editing = computed(() => active.value === id)
 const draft = ref('')
 const invalid = ref(false)
+const editButton = ref<InstanceType<typeof ActionButton>>()
 const textarea = ref<HTMLTextAreaElement>()
 const preview = computed(() => editing.value && props.normalize?.(draft.value))
 
@@ -39,6 +40,7 @@ function open() {
 function close() {
     clear()
     active.value = undefined
+    nextTick(() => editButton.value?.focus())
 }
 
 function apply() {
@@ -83,7 +85,7 @@ function normalize() {
             <div class="action-buttons">
                 <ActionButton :aria-label="'Copy ' + title" :disabled="isEditing"
                     @click="copy(text, title)"><IconCopy /></ActionButton>
-                <ActionButton :aria-label="'Edit ' + title" :disabled="isEditing"
+                <ActionButton ref="editButton" :aria-label="'Edit ' + title" :disabled="isEditing"
                     @click="open"><IconEdit /></ActionButton>
             </div>
         </div>

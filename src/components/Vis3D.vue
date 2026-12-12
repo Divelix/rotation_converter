@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { useRotation } from '@/composables/useRotation'
 import { createRotationScene } from '@/composables/rotationScene'
-import { onMounted, onBeforeUnmount, ref, inject, watch, type ShallowRef, type WritableComputedRef } from 'vue'
+import { onMounted, onBeforeUnmount, ref, inject, watch, type WritableComputedRef } from 'vue'
 import Snap from './Snap.vue'
 
-const isEdit: ShallowRef<Boolean> = inject("isEdit")!
-const isAlt: ShallowRef<Boolean> = inject("isAlt")!
-const { isLocal, quat, rotate, selectAxis, adjustSnap } = useRotation()
+import { useShortcuts } from '@/composables/useShortcuts'
+import { useEditors } from '@/composables/useEditors'
+
+const { isEditing } = useEditors()
+const { quat, rotate, adjustSnap } = useRotation()
 const emit = defineEmits<{ reset: [] }>()
+const isAlt = useShortcuts(() => emit('reset'))
 defineExpose({ resetCamera })
 const isDark: WritableComputedRef<boolean> = inject("isDark")!
 const canvas = ref<HTMLCanvasElement | null>(null)
@@ -22,98 +25,14 @@ function resetCamera() {
 }
 
 function handleScroll(event: WheelEvent) {
-  if (isEdit.value) return
+  if (isEditing.value || !event.deltaY) return
   event.preventDefault()
   const direction = event.deltaY > 0 ? -1 : 1
-  if (isAlt.value) adjustSnap(direction)
+  if (isAlt.value || event.altKey) adjustSnap(direction)
   else rotate(direction)
 }
 
-function handleBlur() {
-  isAlt.value = false
-}
-
-function onKeydown(event: KeyboardEvent) {
-  if (isEdit.value) {
-    return
-  }
-  event.preventDefault()
-  switch (event.code) {
-    case "AltLeft":
-      isAlt.value = true
-      break
-    case "KeyC":
-    case "KeyR":
-    case "Space":
-      emit('reset')
-      break
-    case "KeyX":
-    case "KeyS":
-    case "Digit1":
-      selectAxis('x')
-      break
-    case "KeyY":
-    case "KeyD":
-    case "Digit2":
-      selectAxis('y')
-      break
-    case "KeyZ":
-    case "KeyF":
-    case "Digit3":
-      selectAxis('z')
-      break
-    case "ArrowUp":
-    case "KeyK":
-      adjustSnap(1)
-      break
-    case "ArrowDown":
-    case "KeyJ":
-      adjustSnap(-1)
-      break
-    case "ArrowLeft":
-    case "KeyH":
-      rotate(1)
-      break
-    case "ArrowRight":
-    case "KeyL":
-      rotate(-1)
-      break
-    case "KeyA":
-    case "KeyG":
-      isLocal.value = !isLocal.value
-      break
-    case "ShiftLeft":
-      selectAxis('y')
-      break
-    case "ControlLeft":
-      selectAxis('z')
-      break
-    case "KeyV":
-      scene?.resize(300, 300)
-      break
-  }
-}
-
-function onKeyup(event: KeyboardEvent) {
-  event.preventDefault()
-  switch (event.code) {
-    case "AltLeft":
-      isAlt.value = false
-      break
-    case "ShiftLeft":
-      selectAxis('x')
-      break
-    case "ControlLeft":
-      selectAxis('x')
-      break
-  }
-}
-
 onMounted(() => {
-  window.addEventListener("keydown", onKeydown)
-  window.addEventListener("keyup", onKeyup)
-  window.addEventListener("blur", handleBlur)
-
   if (!canvas.value) return
   scene = createRotationScene(canvas.value)
   if (!scene) {
@@ -126,9 +45,6 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  window.removeEventListener("keydown", onKeydown)
-  window.removeEventListener("keyup", onKeyup)
-  window.removeEventListener("blur", handleBlur)
   scene?.dispose()
   scene = null
 })
@@ -139,9 +55,9 @@ onBeforeUnmount(() => {
     <p v-if="unavailable" class="fallback" role="status">
       WebGL is unavailable. You can still edit and convert rotations.
     </p>
-    <canvas v-else width="500" height="500" ref="canvas" @wheel="handleScroll"></canvas>
+    <canvas aria-label="Rotation preview" v-else width="500" height="500" ref="canvas" @wheel="handleScroll"></canvas>
     <div class="snap">
-      <Snap />
+      <Snap :is-alt="isAlt" />
     </div>
   </div>
 </template>

@@ -1,5 +1,12 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+
+const button = ref<HTMLButtonElement>()
+defineExpose({ focus: () => button.value?.focus() })
+</script>
+
 <template>
-    <button type="button"><slot /></button>
+    <button ref="button" type="button"><slot /></button>
 </template>
 
 <style scoped>

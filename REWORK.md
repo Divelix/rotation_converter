@@ -23,7 +23,7 @@ Start a new session with this prompt, changing the number as needed.
 - [x] Plan 3 — Centralize rotation state and commands
 - [x] Plan 4 — Consolidate editors and clipboard feedback
 - [x] Plan 5 — Isolate rendering and manage WebGL resources
-- [ ] Plan 6 — Fix keyboard handling and accessible controls
+- [x] Plan 6 — Fix keyboard handling and accessible controls
 - [ ] Plan 7 — Make the layout and viewport responsive
 - [ ] Plan 8 — Tighten types and remove unused code
 - [ ] Plan 9 — Standardize formatting and linting
@@ -137,6 +137,11 @@ Start a new session with this prompt, changing the number as needed.
 - Restore visible focus styling, label icon-only buttons, distinguish axis and snap buttons by accessible name, label the local/global checkbox and textareas, and keep Help accurate. Return focus to the initiating control when an editor closes.
 
 **Acceptance checks** Navigate by keyboard alone. Verify Tab, Space, Enter, copy/paste, modifier release, window blur and all documented rotation shortcuts. Editing must suppress rotation shortcuts.
+
+**Handoff — 2026-12-12**
+
+- `useShortcuts.ts` handles keyboard commands and temporary axes with Vue-managed listeners. Controls have accessible names and visible focus. Editors return focus after Apply and Cancel.
+- `bun test` (30 passed) and `bun run build` passed. Chromium verified documented shortcuts, modifier release and blur, Tab, Space, Enter, native copy/paste, editor suppression and focus restoration. Vite still warns about bundle size.
 
 ## Plan 7 — Make the layout and viewport responsive
 

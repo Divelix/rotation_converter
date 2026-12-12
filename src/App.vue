@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onUnmounted, provide, ref, shallowRef } from 'vue'
+import { onUnmounted, provide, ref } from 'vue'
 import { useDark } from '@vueuse/core'
 import Toast from './components/Toast.vue'
 import { createEditors, editorsKey } from './composables/useEditors'
@@ -23,9 +23,7 @@ function reset() {
 provide(rotationKey, rotation)
 const editors = createEditors()
 provide(editorsKey, editors)
-provide("isEdit", editors.isEditing)
 onUnmounted(editors.clear)
-provide("isAlt", shallowRef(false))
 provide("isDark", useDark())
 
 </script>

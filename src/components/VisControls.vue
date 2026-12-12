@@ -12,7 +12,7 @@ defineEmits<{ reset: [] }>()
 <template>
     <fieldset class="vis_controls" :disabled="isEditing">
         <div class="tooltip">
-            <input type="checkbox" v-model="isLocal">
+            <input type="checkbox" aria-label="Local rotation" v-model="isLocal">
             <span class="tooltiptext">
                 Rotation mode: <br>
                 on = local <br>
@@ -22,7 +22,7 @@ defineEmits<{ reset: [] }>()
         <CoordControl axis="x" />
         <CoordControl axis="y" />
         <CoordControl axis="z" />
-        <button class="reset" @click="$emit('reset')">
+        <button class="reset" aria-label="Reset rotation and camera" @click="$emit('reset')">
             <IconReset />
         </button>
     </fieldset>

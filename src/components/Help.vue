@@ -7,7 +7,7 @@ const active = shallowRef(false)
 
 <template>
     <div class="help btn">
-        <button @click="active = !active">
+        <button aria-label="Help" :aria-expanded="active" @click="active = !active">
             <IconQuestion />
         </button>
     </div>
@@ -20,15 +20,15 @@ const active = shallowRef(false)
                     <td>Key</td>
                 </tr>
                 <tr>
-                    <td>Snap size via wheel</td>
+                    <td>Hold to adjust snap via wheel</td>
                     <td>Alt</td>
                 </tr>
                 <tr>
-                    <td>Fast Y</td>
+                    <td>Hold for Y</td>
                     <td>Shift</td>
                 </tr>
                 <tr>
-                    <td>Fast Z</td>
+                    <td>Hold for Z</td>
                     <td>Ctrl</td>
                 </tr>
                 <tr>
@@ -70,7 +70,7 @@ const active = shallowRef(false)
             </table>
         </div>
         <div>
-            <p>Use wheel to change angle or snap size</p>
+            <p>Use the wheel over the preview to rotate the selected axis.</p>
         </div>
     </div>
 </template>

@@ -17,8 +17,9 @@ h2 {
   user-select: none;
 }
 
-*:focus {
-  outline: none;
+:focus-visible {
+  outline: 3px solid var(--c-text-accent);
+  outline-offset: 3px;
 }
 
 ::selection {

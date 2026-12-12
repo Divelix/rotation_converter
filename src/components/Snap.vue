@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { type ShallowRef, inject } from 'vue';
 import IconPi from './icons/IconPi.vue';
 import { useRotation } from '@/composables/useRotation'
 const { snapDenom, adjustSnap } = useRotation()
-const isAlt: ShallowRef<Boolean> = inject("isAlt")!
+defineProps<{ isAlt: boolean }>()
 </script>
 
 <template>
@@ -20,8 +19,8 @@ const isAlt: ShallowRef<Boolean> = inject("isAlt")!
         </div>
     </div>
     <div class="buttons">
-        <button class="plus" @click="adjustSnap(1)">+</button>
-        <button class="minus" @click="adjustSnap(-1)">-</button>
+        <button class="plus" aria-label="Increase snap size" @click="adjustSnap(1)">+</button>
+        <button class="minus" aria-label="Decrease snap size" @click="adjustSnap(-1)">-</button>
     </div>
 </template>
 

@@ -8,11 +8,11 @@ const { currAxis, rotate } = useRotation()
 
 <template>
     <div class="axis_container" :class="[axis, { active: axis === currAxis }]">
-        <button class="plus" @click="rotate(1, axis)">+</button>
+        <button class="plus" :aria-label="'Rotate ' + axis.toUpperCase() + ' positive'" @click="rotate(1, axis)">+</button>
         <div class="label">
             <span>{{ axis.toUpperCase() }}</span>
         </div>
-        <button class="minus" @click="rotate(-1, axis)">-</button>
+        <button class="minus" :aria-label="'Rotate ' + axis.toUpperCase() + ' negative'" @click="rotate(-1, axis)">-</button>
     </div>
 </template>
 

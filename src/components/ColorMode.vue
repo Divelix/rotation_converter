@@ -4,14 +4,14 @@ import IconMoon from './icons/IconMoon.vue'
 import IconSun from './icons/IconSun.vue'
 import { inject, type WritableComputedRef } from 'vue';
 
-const isDark: WritableComputedRef<Boolean> = inject("isDark")!
+const isDark: WritableComputedRef<boolean> = inject("isDark")!
 const toggleDark = useToggle(isDark)
 
 </script>
 
 <template>
     <div class="mode">
-        <button @click="toggleDark()">
+        <button aria-label="Dark mode" :aria-pressed="isDark" @click="toggleDark()">
             <IconMoon v-if="isDark" />
             <IconSun v-else />
         </button>
