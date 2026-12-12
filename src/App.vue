@@ -26,7 +26,6 @@ const editors = createEditors()
 provide(editorsKey, editors)
 onUnmounted(editors.clear)
 provide(darkModeKey, useDark())
-
 </script>
 
 <template>

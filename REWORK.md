@@ -26,7 +26,7 @@ Start a new session with this prompt, changing the number as needed.
 - [x] Plan 6 — Fix keyboard handling and accessible controls
 - [x] Plan 7 — Make the layout and viewport responsive
 - [x] Plan 8 — Tighten types and remove unused code
-- [ ] Plan 9 — Standardize formatting and linting
+- [x] Plan 9 — Standardize formatting and linting
 - [ ] Plan 10 — Add axis-angle and rotation vector conversion
 - [ ] Plan 11 — Add Euler angles
 - [ ] Plan 12 — Add export formats, precision and quaternion ordering
@@ -181,6 +181,11 @@ Start a new session with this prompt, changing the number as needed.
 - Add lint and formatting check scripts, document them, and include them in CI. Keep mechanical formatting separate from behavioral changes.
 
 **Acceptance checks** Verify frozen install, lint, formatting check, tests and build. Run formatting twice to confirm idempotence.
+
+**Handoff — 2026-12-12**
+
+- Added Vue and TypeScript ESLint rules, a Prettier configuration, and `lint`, `format` and `format:check` scripts. CI now runs both checks. Formatted project source and tests without changing behavior.
+- Frozen install, lint, formatting check, all 31 tests and build passed. A second formatting run changed no files. Chromium verified draft validation, normalization and matrix clipboard output. Hosted CI remains pending and Vite still warns about bundle size.
 
 ## Optional feature plans
 

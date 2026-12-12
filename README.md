@@ -30,6 +30,8 @@ Multiplying by the column vector (1, 0, 0) gives (0, 1, 0), so +X rotates to +Y.
 Install [Bun](https://bun.sh/) (CI uses 1.3.11). From the repository root, run `bun install --frozen-lockfile` to install dependencies.
 
 - Run `bun run dev` and open [the converter](http://localhost:5173/rotation_converter/).
+- Run `bun run lint` to check Vue and TypeScript with ESLint.
+- Run `bun run format:check` to check formatting or `bun run format` to apply Prettier.
 - Run `bun test` to check the rotation conversions and input validation.
 - Run `bun run build` to type-check the app and build it into `dist/`.
 

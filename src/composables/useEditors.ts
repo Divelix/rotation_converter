@@ -1,42 +1,42 @@
 import { computed, inject, shallowRef, type InjectionKey } from 'vue'
 
 export function createEditors() {
-    const active = shallowRef<symbol>()
-    const isEditing = computed(() => active.value !== undefined)
-    const toast = shallowRef<{ id: number, message: string, error: boolean }>()
-    let timer: ReturnType<typeof setTimeout> | undefined
-    let revision = 0
+  const active = shallowRef<symbol>()
+  const isEditing = computed(() => active.value !== undefined)
+  const toast = shallowRef<{ id: number; message: string; error: boolean }>()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let revision = 0
 
-    function clear() {
-        revision++
-        clearTimeout(timer)
-        toast.value = undefined
+  function clear() {
+    revision++
+    clearTimeout(timer)
+    toast.value = undefined
+  }
+
+  function notify(message: string, error = false) {
+    clear()
+    toast.value = { id: revision, message, error }
+    timer = setTimeout(clear, 2500)
+  }
+
+  async function copy(text: string, label: string) {
+    clear()
+    const request = revision
+    try {
+      await navigator.clipboard.writeText(text)
+      if (request === revision) notify(`Copied ${label} to clipboard`)
+    } catch {
+      if (request === revision) notify('Could not copy. Check clipboard access.', true)
     }
+  }
 
-    function notify(message: string, error = false) {
-        clear()
-        toast.value = { id: revision, message, error }
-        timer = setTimeout(clear, 2500)
-    }
-
-    async function copy(text: string, label: string) {
-        clear()
-        const request = revision
-        try {
-            await navigator.clipboard.writeText(text)
-            if (request === revision) notify(`Copied ${label} to clipboard`)
-        } catch {
-            if (request === revision) notify('Could not copy. Check clipboard access.', true)
-        }
-    }
-
-    return { active, isEditing, toast, notify, clear, copy }
+  return { active, isEditing, toast, notify, clear, copy }
 }
 
 export const editorsKey: InjectionKey<ReturnType<typeof createEditors>> = Symbol('editors')
 
 export function useEditors() {
-    const editors = inject(editorsKey)
-    if (!editors) throw new Error('Missing editor provider')
-    return editors
+  const editors = inject(editorsKey)
+  if (!editors) throw new Error('Missing editor provider')
+  return editors
 }

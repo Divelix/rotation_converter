@@ -28,8 +28,8 @@ function resize() {
 // Both VueUse observers are scoped to this component.
 useResizeObserver(canvas, resize)
 watch(pixelRatio, resize)
-watch(isDark, dark => scene?.setTheme(dark))
-watch(quat, value => scene?.setOrientation(value))
+watch(isDark, (dark) => scene?.setTheme(dark))
+watch(quat, (value) => scene?.setOrientation(value))
 
 function resetCamera() {
   scene?.resetCamera()
@@ -66,7 +66,14 @@ onBeforeUnmount(() => {
     <p v-if="unavailable" class="fallback" role="status">
       WebGL is unavailable. You can still edit and convert rotations.
     </p>
-    <canvas aria-label="Rotation preview" v-else width="500" height="500" ref="canvas" @wheel="handleScroll"></canvas>
+    <canvas
+      aria-label="Rotation preview"
+      v-else
+      width="500"
+      height="500"
+      ref="canvas"
+      @wheel="handleScroll"
+    ></canvas>
     <div class="snap">
       <Snap :is-alt="isAlt" />
     </div>
@@ -94,7 +101,8 @@ canvas {
   background-color: var(--c-bg-accent);
 }
 
-.fallback, canvas {
+.fallback,
+canvas {
   width: 100%;
   height: auto;
   aspect-ratio: 1;

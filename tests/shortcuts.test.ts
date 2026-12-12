@@ -2,7 +2,13 @@ import { expect, test } from 'bun:test'
 import { createRotation } from '../src/composables/useRotation'
 import { createShortcuts } from '../src/composables/useShortcuts'
 
-const key = (code: string) => ({ code, ctrlKey: false, altKey: false, metaKey: false, shiftKey: false })
+const key = (code: string) => ({
+  code,
+  ctrlKey: false,
+  altKey: false,
+  metaKey: false,
+  shiftKey: false,
+})
 
 test('pass through browser shortcuts and unbound keys', () => {
   const rotation = createRotation()

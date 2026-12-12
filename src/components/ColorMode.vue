@@ -6,29 +6,28 @@ import { useTheme } from '@/composables/useTheme'
 
 const isDark = useTheme()
 const toggleDark = useToggle(isDark)
-
 </script>
 
 <template>
-    <div class="mode">
-        <button aria-label="Dark mode" :aria-pressed="isDark" @click="toggleDark()">
-            <IconMoon v-if="isDark" />
-            <IconSun v-else />
-        </button>
-    </div>
+  <div class="mode">
+    <button aria-label="Dark mode" :aria-pressed="isDark" @click="toggleDark()">
+      <IconMoon v-if="isDark" />
+      <IconSun v-else />
+    </button>
+  </div>
 </template>
 
 <style scoped>
 .mode {
-    display: flex;
+  display: flex;
 }
 
 button {
-    width: 40px;
-    height: 40px;
-    border: 0;
-    border-radius: 50%;
-    background-color: transparent;
-    cursor: pointer;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background-color: transparent;
+  cursor: pointer;
 }
 </style>
