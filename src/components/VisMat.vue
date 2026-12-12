@@ -9,6 +9,8 @@ import { parseMatrix } from '@/utils/rotation';
 import { ToastType } from '@/types';
 import * as Constants from '@/const';
 
+import { useRotation } from '@/composables/useRotation'
+
 const COPY_TEXT = "Copied matrix to clipboard"
 
 const isEdit: ShallowRef<Boolean> = inject("isEdit")!
@@ -16,9 +18,7 @@ const toastMsg: ShallowRef<String> = inject("toastMsg")!
 const toastType: ShallowRef<ToastType> = inject("toastType")!
 const isError: ShallowRef<Boolean> = shallowRef(false)
 const isEditMat: ShallowRef<Boolean> = shallowRef(false)
-const isMatApply: ShallowRef<Boolean> = inject("isMatApply")!
-const rotMat: Ref<number[]> = inject("rotMat")!
-const quat: Ref<number[]> = inject("quat")!
+const { rotMat, applyRotation } = useRotation()
 const matStr = shallowRef("")
 const textarea: Ref<HTMLTextAreaElement | null> = ref(null)
 
@@ -56,12 +56,11 @@ function applyMat() {
         return
     }
 
-    quat.value = result.quaternion.toArray()
+    applyRotation(result.quaternion)
     isEditMat.value = false
-    isMatApply.value = true
 }
 
-function updateMatStr(nums: number[]) {
+function updateMatStr(nums: readonly number[]) {
     matStr.value = '[\n';
     for (let i = 0; i < nums.length; i++) {
         if (i % 3 === 0) {
@@ -90,7 +89,7 @@ watch(isEditMat, (newIsEditMat) => {
 })
 watch(rotMat, (newRotMat) => {
     updateMatStr(newRotMat)
-})
+}, { immediate: true })
 </script>
 
 <template>

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { inject, type ShallowRef } from 'vue';
+import { useRotation } from '@/composables/useRotation'
 import IconReset from './icons/IconReset.vue';
 import CoordControl from './CoordControl.vue';
 
-const isLocal = inject("isLocal")!
-const needReset: ShallowRef<Boolean> = inject("needReset")!
+const { isLocal } = useRotation()
+defineEmits<{ reset: [] }>()
 </script>
 
 <template>
@@ -20,7 +20,7 @@ const needReset: ShallowRef<Boolean> = inject("needReset")!
         <CoordControl axis="x" />
         <CoordControl axis="y" />
         <CoordControl axis="z" />
-        <button class="reset" @click="needReset = true">
+        <button class="reset" @click="$emit('reset')">
             <IconReset />
         </button>
     </div>

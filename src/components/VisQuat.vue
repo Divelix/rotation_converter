@@ -9,13 +9,14 @@ import { parseQuaternion } from '@/utils/rotation';
 import { ToastType } from '@/types';
 import * as Constants from '@/const';
 
+import { useRotation } from '@/composables/useRotation'
+
 const COPY_TEXT = "Copied quaternion to clipboard"
 
 const isEdit: ShallowRef<Boolean> = inject("isEdit")!
 const toastMsg: ShallowRef<String> = inject("toastMsg")!
 const toastType: ShallowRef<ToastType> = inject("toastType")!
-const isQuatApply: ShallowRef<Boolean> = inject("isQuatApply")!
-const quat: Ref<number[]> = inject("quat")!
+const { quat, applyRotation } = useRotation()
 const isError: ShallowRef<Boolean> = shallowRef(false)
 const isEditQuat: ShallowRef<Boolean> = shallowRef(false)
 const quatStr = shallowRef("")
@@ -55,12 +56,11 @@ function applyQuat() {
         return
     }
 
-    quat.value = result.quaternion.toArray()
+    applyRotation(result.quaternion)
     isEditQuat.value = false
-    isQuatApply.value = true
 }
 
-function updateQuatStr(nums: number[]) {
+function updateQuatStr(nums: readonly number[]) {
     quatStr.value = '[\n';
     for (let i = 0; i < nums.length; i++) {
         if (i % 4 !== 0) {
@@ -84,7 +84,7 @@ watch(isEditQuat, (newIsEditQuat) => {
 })
 watch(quat, (newQuat) => {
     updateQuatStr(newQuat)
-})
+}, { immediate: true })
 </script>
 
 <template>

@@ -1,51 +1,18 @@
 <script setup lang="ts">
-import { computed, inject, type Ref } from 'vue';
-import { Axes } from '../types'
+import { useRotation } from '@/composables/useRotation'
+import type { Axis } from '@/types'
 
-const props = defineProps({
-    axis: String
-})
-
-const currAxis: Ref<Axes> = inject("currAxis")!
-const axisCounters: Ref<number[]> = inject("axisCounters")!
-const isActive = computed(() => {
-    // TODO: Figure out more elegant solution
-    const x = props.axis == "x" && currAxis.value == Axes.X
-    const y = props.axis == "y" && currAxis.value == Axes.Y
-    const z = props.axis == "z" && currAxis.value == Axes.Z
-    return x || y || z
-})
-const plus = () => {
-    stepCounters(true)
-}
-const minus = () => {
-    stepCounters(false)
-}
-const stepCounters = (isUp: Boolean) => {
-    let s = isUp ? 1 : -1
-    switch (props.axis!) {
-        case "x":
-            axisCounters.value = [s, 0, 0]
-            break;
-        case "y":
-            axisCounters.value = [0, s, 0]
-            break;
-        case "z":
-            axisCounters.value = [0, 0, s]
-            break;
-        default:
-            break;
-    }
-}
+defineProps<{ axis: Axis }>()
+const { currAxis, rotate } = useRotation()
 </script>
 
 <template>
-    <div class="axis_container" :class="[axis, { active: isActive }]">
-        <button class="plus" @click="plus">+</button>
+    <div class="axis_container" :class="[axis, { active: axis === currAxis }]">
+        <button class="plus" @click="rotate(1, axis)">+</button>
         <div class="label">
-            <span>{{ axis?.toUpperCase() }}</span>
+            <span>{{ axis.toUpperCase() }}</span>
         </div>
-        <button class="minus" @click="minus">-</button>
+        <button class="minus" @click="rotate(-1, axis)">-</button>
     </div>
 </template>
 

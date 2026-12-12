@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { provide, ref, shallowRef } from 'vue'
 import { useDark } from '@vueuse/core'
-import { Axes, ToastType } from './types'
+import { ToastType } from './types'
 import Vis3D from './components/Vis3D.vue'
 import VisControls from './components/VisControls.vue'
 import VisMat from './components/VisMat.vue'
@@ -10,19 +10,20 @@ import Help from './components/Help.vue'
 import Links from './components/Links.vue'
 import ColorMode from './components/ColorMode.vue'
 
-provide("isLocal", shallowRef(true))
+import { createRotation, rotationKey } from './composables/useRotation'
+
+const rotation = createRotation()
+const viewport = ref<InstanceType<typeof Vis3D> | null>(null)
+function reset() {
+  rotation.reset()
+  viewport.value?.resetCamera()
+}
+
+provide(rotationKey, rotation)
 provide("isEdit", shallowRef(false))
-provide("needReset", shallowRef(false))
 provide("isAlt", shallowRef(false))
 provide("toastMsg", shallowRef("Toast default text"))
 provide("toastType", shallowRef(ToastType.INFO))
-provide("isMatApply", shallowRef(false))
-provide("isQuatApply", shallowRef(false))
-provide("axisCounters", ref([0, 0, 0]))
-provide("rotMat", ref(new Array(9).fill(0)))
-provide("quat", ref(new Array(4).fill(0)))
-provide("currAxis", ref(Axes.X))
-provide("snapDenom", shallowRef(6))
 provide("isDark", useDark())
 
 </script>
@@ -37,8 +38,8 @@ provide("isDark", useDark())
 
   <main>
     <div class="vis">
-      <Vis3D />
-      <VisControls />
+      <Vis3D ref="viewport" @reset="reset" />
+      <VisControls @reset="reset" />
     </div>
     <div class="repr">
       <VisMat />

@@ -20,7 +20,7 @@ Start a new session with this prompt, changing the number as needed.
 
 - [x] Plan 1 — Correct conversion and input validation
 - [x] Plan 2 — Expand mathematical tests and enforce them in CI
-- [ ] Plan 3 — Centralize rotation state and commands
+- [x] Plan 3 — Centralize rotation state and commands
 - [ ] Plan 4 — Consolidate editors and clipboard feedback
 - [ ] Plan 5 — Isolate rendering and manage WebGL resources
 - [ ] Plan 6 — Fix keyboard handling and accessible controls
@@ -90,6 +90,11 @@ Start a new session with this prompt, changing the number as needed.
 - Make the scene consume orientation. Remove conversion logic that depends on a mounted renderer. Leave scene extraction to Plan 5.
 
 **Acceptance checks** Test local versus global composition using two distinct axes, repeated rotations, inverse steps, reset and snap limits 1–100. Verify the model works without a canvas. Buttons, hotkeys, wheel and pasted inputs produce consistent values and visuals.
+
+**Handoff — 2026-12-12**
+
+- `src/composables/useRotation.ts` provides `createRotation`, `rotationKey` and `useRotation`. All controls call model commands directly. Both parsers feed `applyRotation`. App resets the orientation and calls the viewport's separate `resetCamera` action.
+- `bun test` (24 passed) and `bun run build` passed. Chromium verified combined button, keyboard and wheel steps to +90° Z, canvas changes, reset to identity, copy and pasted edits in both representations. Existing Three.js eval and bundle size warnings remain.
 
 ## Plan 4 — Consolidate editors and clipboard feedback
 

@@ -1,20 +1,9 @@
 <script setup lang="ts">
 import { type ShallowRef, inject } from 'vue';
 import IconPi from './icons/IconPi.vue';
-import * as Constants from '@/const';
-const snapDenom: ShallowRef<number> = inject("snapDenom")!
+import { useRotation } from '@/composables/useRotation'
+const { snapDenom, adjustSnap } = useRotation()
 const isAlt: ShallowRef<Boolean> = inject("isAlt")!
-
-const plus = () => decSnapDenom()
-const minus = () => incSnapDenom()
-
-function incSnapDenom() {
-    snapDenom.value += snapDenom.value < Constants.MAX_SNAP_DENOM ? 1 : 0
-}
-
-function decSnapDenom() {
-    snapDenom.value -= snapDenom.value > Constants.MIN_SNAP_DENOM ? 1 : 0
-}
 </script>
 
 <template>
@@ -31,8 +20,8 @@ function decSnapDenom() {
         </div>
     </div>
     <div class="buttons">
-        <button class="plus" @click="plus">+</button>
-        <button class="minus" @click="minus">-</button>
+        <button class="plus" @click="adjustSnap(1)">+</button>
+        <button class="minus" @click="adjustSnap(-1)">-</button>
     </div>
 </template>
 

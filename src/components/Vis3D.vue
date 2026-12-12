@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import { Axes } from '../types'
-import * as Constants from '@/const';
-import { BufferGeometry, CylinderGeometry, Group, Line, LineBasicMaterial, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, Vector3, WebGLRenderer, type ColorRepresentation } from 'three'
-import { onMounted, ref, inject, watch, type Ref, type ShallowRef, computed, type WritableComputedRef, shallowRef } from 'vue'
+import { useRotation } from '@/composables/useRotation'
+import { BufferGeometry, CylinderGeometry, Group, Line, LineBasicMaterial, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three'
+import { onMounted, ref, inject, watch, type ShallowRef, computed, type WritableComputedRef } from 'vue'
 import { OrbitControls } from 'three/examples/jsm/Addons.js';
-import { quaternionToRows } from '@/utils/rotation'
 import Snap from './Snap.vue'
 
 // Constants
@@ -20,92 +18,22 @@ const LIGHT_COLOR = 0xd8d8d8
 
 // Reactive stuff
 const isEdit: ShallowRef<Boolean> = inject("isEdit")!
-const isLocal: ShallowRef<Boolean> = inject("isLocal")!
-const needReset: ShallowRef<Boolean> = inject("needReset")!
-const snapDenom: ShallowRef<number> = inject("snapDenom")!
 const isAlt: ShallowRef<Boolean> = inject("isAlt")!
-const isMatApply: ShallowRef<Boolean> = inject("isMatApply")!
-const isQuatApply: ShallowRef<Boolean> = inject("isQuatApply")!
-const axisCounters: Ref<number[]> = inject("axisCounters")!
-const rotMat: Ref<number[]> = inject("rotMat")!
-const quat: Ref<number[]> = inject("quat")!
-const currAxis: Ref<Axes> = inject("currAxis")!
+const { isLocal, quat, rotate, selectAxis, adjustSnap } = useRotation()
+const emit = defineEmits<{ reset: [] }>()
+defineExpose({ resetCamera })
 const isDark: WritableComputedRef<Boolean> = inject("isDark")!
 const canvasBgColor = computed(() => isDark.value ? DARK_COLOR : LIGHT_COLOR)
 const canvas = ref<HTMLCanvasElement | null>(null)
-const snapSize = computed(() => Math.PI / snapDenom.value)
 
 // Variables
 let controls: OrbitControls
 let renderer: WebGLRenderer
 
 // Watchers
-watch(axisCounters, (newCounterValues) => {
-  if (newCounterValues[0] > 0) {
-    plusX()
-  } else if (newCounterValues[0] < 0) {
-    minusX()
-  }
-  if (newCounterValues[1] > 0) {
-    plusY()
-  } else if (newCounterValues[1] < 0) {
-    minusY()
-  }
-  if (newCounterValues[2] > 0) {
-    plusZ()
-  } else if (newCounterValues[2] < 0) {
-    minusZ()
-  }
-}, { deep: true })
-
-watch(needReset, (newReset) => {
-  if (!newReset) return
-  reset()
-  needReset.value = false
-})
-
-watch(isDark, (newIsDark) => {
+watch(isDark, () => {
   renderer.setClearColor(canvasBgColor.value)
 })
-
-// Methods
-function snapRotate(axis: Axes, rads: number) {
-  currAxis.value = axis
-  if (isLocal.value) {
-    switch (axis) {
-      case Axes.X:
-        rotFrame.rotateX(rads)
-        break
-      case Axes.Y:
-        rotFrame.rotateY(rads)
-        break
-      case Axes.Z:
-        rotFrame.rotateZ(rads)
-        break
-    }
-  } else {
-    const rm = new Matrix4()
-    switch (axis) {
-      case Axes.X:
-        rm.makeRotationX(rads)
-        break
-      case Axes.Y:
-        rm.makeRotationY(rads)
-        break
-      case Axes.Z:
-        rm.makeRotationZ(rads)
-        break
-    }
-    rotFrame.applyMatrix4(rm)
-  }
-  updateRot()
-}
-const minusX = () => snapRotate(Axes.X, -snapSize.value)
-const plusX = () => snapRotate(Axes.X, snapSize.value)
-const minusY = () => snapRotate(Axes.Y, -snapSize.value)
-const plusY = () => snapRotate(Axes.Y, snapSize.value)
-const minusZ = () => snapRotate(Axes.Z, -snapSize.value)
-const plusZ = () => snapRotate(Axes.Z, snapSize.value)
 
 function resetCamera() {
   camera.position.x = CAM_POS.x
@@ -114,90 +42,12 @@ function resetCamera() {
   camera.lookAt(CAM_LOOKAT)
 }
 
-function updateRot() {
-  rotMat.value = quaternionToRows(rotFrame.quaternion)
-  quat.value = rotFrame.quaternion.toArray()
-}
-
-watch([isMatApply, isQuatApply], ([applyMat, applyQuat]) => {
-  if (!applyMat && !applyQuat) return
-  rotFrame.quaternion.fromArray(quat.value)
-  updateRot()
-  isMatApply.value = false
-  isQuatApply.value = false
-})
-
-function reset() {
-  rotFrame.setRotationFromMatrix(new Matrix4().identity())
-  updateRot()
-  resetCamera()
-}
-
-function focusX() {
-  currAxis.value = Axes.X
-}
-function focusY() {
-  currAxis.value = Axes.Y
-}
-function focusZ() {
-  currAxis.value = Axes.Z
-}
-
-function incCurrAxisRot() {
-  switch (currAxis.value) {
-    case Axes.X:
-      plusX()
-      break
-    case Axes.Y:
-      plusY()
-      break
-    case Axes.Z:
-      plusZ()
-      break
-  }
-}
-
-function decCurrAxisRot() {
-  switch (currAxis.value) {
-    case Axes.X:
-      minusX()
-      break
-    case Axes.Y:
-      minusY()
-      break
-    case Axes.Z:
-      minusZ()
-      break
-  }
-}
-
-function incSnapDenom() {
-  snapDenom.value += snapDenom.value < Constants.MAX_SNAP_DENOM ? 1 : 0
-}
-
-function decSnapDenom() {
-  snapDenom.value -= snapDenom.value > Constants.MIN_SNAP_DENOM ? 1 : 0
-}
-
 function handleScroll(event: WheelEvent) {
-  if (isEdit.value) {
-    return
-  }
+  if (isEdit.value) return
   event.preventDefault()
-  const isUp = event.deltaY > 0
-  if (isUp) {
-    if (isAlt.value) {
-      incSnapDenom()
-    } else {
-      decCurrAxisRot()
-    }
-  } else {
-    if (isAlt.value) {
-      decSnapDenom()
-    } else {
-      incCurrAxisRot()
-    }
-  }
+  const direction = event.deltaY > 0 ? -1 : 1
+  if (isAlt.value) adjustSnap(direction)
+  else rotate(direction)
 }
 
 function handleBlur() {
@@ -216,48 +66,48 @@ function onKeydown(event: KeyboardEvent) {
     case "KeyC":
     case "KeyR":
     case "Space":
-      reset()
+      emit('reset')
       break
     case "KeyX":
     case "KeyS":
     case "Digit1":
-      focusX()
+      selectAxis('x')
       break
     case "KeyY":
     case "KeyD":
     case "Digit2":
-      focusY()
+      selectAxis('y')
       break
     case "KeyZ":
     case "KeyF":
     case "Digit3":
-      focusZ()
+      selectAxis('z')
       break
     case "ArrowUp":
     case "KeyK":
-      decSnapDenom()
+      adjustSnap(1)
       break
     case "ArrowDown":
     case "KeyJ":
-      incSnapDenom()
+      adjustSnap(-1)
       break
     case "ArrowLeft":
     case "KeyH":
-      incCurrAxisRot()
+      rotate(1)
       break
     case "ArrowRight":
     case "KeyL":
-      decCurrAxisRot()
+      rotate(-1)
       break
     case "KeyA":
     case "KeyG":
       isLocal.value = !isLocal.value
       break
     case "ShiftLeft":
-      focusY()
+      selectAxis('y')
       break
     case "ControlLeft":
-      focusZ()
+      selectAxis('z')
       break
     case "KeyV":
       renderer.setSize(300, 300)
@@ -272,10 +122,10 @@ function onKeyup(event: KeyboardEvent) {
       isAlt.value = false
       break
     case "ShiftLeft":
-      focusX()
+      selectAxis('x')
       break
     case "ControlLeft":
-      focusX()
+      selectAxis('x')
       break
   }
 }
@@ -287,6 +137,10 @@ const rotFrame = new Group() // rotational frame
 staticFrame.rotation.x = -Math.PI / 2
 staticFrame.rotation.z = -Math.PI / 2
 staticFrame.add(rotFrame)
+
+watch(quat, value => {
+  rotFrame.quaternion.fromArray(value)
+}, { immediate: true })
 
 const camera = new PerspectiveCamera(
   45,
@@ -367,7 +221,6 @@ onMounted(() => {
   window.addEventListener("keydown", onKeydown)
   window.addEventListener("keyup", onKeyup)
   window.addEventListener("blur", handleBlur)
-  reset()
   loop()
 })
 </script>

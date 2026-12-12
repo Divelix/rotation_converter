@@ -1,2 +1,2 @@
-export enum Axes { X, Y, Z }
+export type Axis = 'x' | 'y' | 'z'
 export enum ToastType { INFO, ERROR }
