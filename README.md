@@ -18,6 +18,12 @@ Multiplying by the column vector (1, 0, 0) gives (0, 1, 0), so +X rotates to +Y.
 
 **Previously copied matrices** used columns as rows. Pasting an old export now gives the inverse rotation. Transpose the old matrix before pasting to preserve its original orientation.
 
+## Axis-angle and rotation vector
+
+Enter axis-angle as `[x, y, z, angle]` with a unit axis and an angle in radians. A rotation vector is the unit axis multiplied by that angle. For example, `[0, 0, 1, 1.57080]` and the rotation vector `[0, 0, 1.57080]` both represent approximately +90° about Z.
+
+Display and copy use angles from 0 to π. Identity uses `[1, 0, 0, 0]` and the zero vector. A zero axis is valid only for a zero angle. At π, the first nonzero axis component is positive. Opposite quaternion signs give the same axis-angle and rotation vector.
+
 ## Tech stack
 - Vue 3 Composition API
 - TypeScript

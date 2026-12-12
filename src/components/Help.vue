@@ -70,6 +70,10 @@ const active = shallowRef(false)
       </table>
     </div>
     <div>
+      <p>
+        Enter axis-angle as [x, y, z, radians] with a unit axis. A rotation vector is the axis
+        multiplied by the angle in radians.
+      </p>
       <p>Use the wheel over the preview to rotate the selected axis.</p>
     </div>
   </div>

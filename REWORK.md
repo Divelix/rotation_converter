@@ -27,7 +27,7 @@ Start a new session with this prompt, changing the number as needed.
 - [x] Plan 7 — Make the layout and viewport responsive
 - [x] Plan 8 — Tighten types and remove unused code
 - [x] Plan 9 — Standardize formatting and linting
-- [ ] Plan 10 — Add axis-angle and rotation vector conversion
+- [x] Plan 10 — Add axis-angle and rotation vector conversion
 - [ ] Plan 11 — Add Euler angles
 - [ ] Plan 12 — Add export formats, precision and quaternion ordering
 - [ ] Plan 13 — Add shareable rotation URLs
@@ -197,6 +197,11 @@ Each plan below starts from the completed core roadmap. Reuse the rotation model
 - Define deterministic identity and half-turn output. Accept a zero rotation vector as identity. Reject a zero axis for a nonzero angle. Keep equivalent quaternion signs consistent.
 
 **Acceptance checks** Test identity, tiny angles, ±90°, π and mixed-axis round trips. Cross-check all representations after an edit and verify copy/paste.
+
+**Handoff — 2026-12-12**
+
+- Added axis-angle and rotation vector editors in `VisAxisAngle.vue` with shared `VectorValues.vue`. Pure conversions in `src/utils/axisAngle.ts` choose a principal angle in [0, π] and reuse the numeric parser from `rotation.ts`.
+- All 37 tests, lint, formatting and build passed. Chromium verified all four editors, clipboard round trips, immediate retries and 320px layout. Vite still warns about bundle size.
 
 ## Plan 11 — Add Euler angles
 

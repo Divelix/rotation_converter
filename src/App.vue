@@ -7,6 +7,7 @@ import { createEditors, editorsKey } from './composables/useEditors'
 import Vis3D from './components/Vis3D.vue'
 import VisControls from './components/VisControls.vue'
 import VisMat from './components/VisMat.vue'
+import VisAxisAngle from './components/VisAxisAngle.vue'
 import VisQuat from './components/VisQuat.vue'
 import Help from './components/Help.vue'
 import Links from './components/Links.vue'
@@ -44,6 +45,7 @@ provide(darkModeKey, useDark())
     <div class="repr">
       <VisMat />
       <VisQuat />
+      <VisAxisAngle />
     </div>
   </main>
   <Toast />

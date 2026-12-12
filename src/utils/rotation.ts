@@ -1,20 +1,20 @@
 import { Matrix3, Matrix4, Quaternion, type Matrix3Tuple, type Vector3Tuple } from 'three'
 
 // Allow for rounding each component to five decimal places.
-const validationTolerance = 1e-4
+export const validationTolerance = 1e-4
 const numericToken = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/
 
-function parseNumbers(text: string, count: 3): Vector3Tuple | null
-function parseNumbers(text: string, count: 4): [number, number, number, number] | null
-function parseNumbers(text: string, count: 9): Matrix3Tuple | null
-function parseNumbers(text: string, count: number): number[] | null {
+export function parseNumbers(text: string, count: 3): Vector3Tuple | null
+export function parseNumbers(text: string, count: 4): [number, number, number, number] | null
+export function parseNumbers(text: string, count: 9): Matrix3Tuple | null
+export function parseNumbers(text: string, count: number): number[] | null {
   const tokens = text.trim().split(/\s*,\s*|\s+/)
   if (tokens.length !== count || !tokens.every((token) => numericToken.test(token))) return null
   const values = tokens.map(Number)
   return values.every(Number.isFinite) ? values : null
 }
 
-function unwrap(text: string): string {
+export function unwrap(text: string): string {
   const trimmed = text.trim()
   return trimmed.startsWith('[') && trimmed.endsWith(']') ? trimmed.slice(1, -1).trim() : trimmed
 }
