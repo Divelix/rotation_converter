@@ -1,0 +1,56 @@
+<script setup lang="ts">
+import { onMounted } from 'vue'
+import { useEventListener } from '@vueuse/core'
+import { useEditors } from '@/composables/useEditors'
+import { useRotation } from '@/composables/useRotation'
+import { parseRotationHash, rotationLink } from '@/utils/rotationLink'
+
+const { quat, applyRotation } = useRotation()
+const { copy, isEditing, notify, clear } = useEditors()
+
+function copyLink() {
+  copy(rotationLink(window.location.href, quat.value), 'rotation link')
+}
+
+function loadRotation() {
+  const hash = window.location.hash
+  if (!hash) return
+  const result = parseRotationHash(hash)
+  if ('error' in result) {
+    notify(`Invalid rotation link. ${result.error}`, true)
+  } else if (isEditing.value) {
+    notify('Link ignored. Finish editing before opening a rotation link.', true)
+  } else {
+    clear()
+    applyRotation(result.quaternion)
+  }
+}
+
+onMounted(loadRotation)
+useEventListener(window, 'hashchange', loadRotation)
+</script>
+
+<template>
+  <button :disabled="isEditing" @click="copyLink">Copy link</button>
+</template>
+
+<style scoped>
+button {
+  background: var(--c-btn-bg);
+  color: var(--c-text-accent);
+  border: 1px solid var(--c-btn-border);
+  border-radius: var(--cont-border-radius);
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--c-btn-bg-hover);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+</style>

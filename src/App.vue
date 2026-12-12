@@ -11,6 +11,7 @@ import VisMat from './components/VisMat.vue'
 import VisAxisAngle from './components/VisAxisAngle.vue'
 import VisEuler from './components/VisEuler.vue'
 import VisQuat from './components/VisQuat.vue'
+import RotationLink from './components/RotationLink.vue'
 import Help from './components/Help.vue'
 import Links from './components/Links.vue'
 import ColorMode from './components/ColorMode.vue'
@@ -34,6 +35,7 @@ provide(darkModeKey, useDark())
 <template>
   <header>
     <h1>Rotation Converter</h1>
+    <RotationLink />
     <Help />
     <Links />
     <ColorMode />

@@ -83,6 +83,7 @@ const active = shallowRef(false)
         Copy uses 0–15 decimals. Paste plain arrays or JSON. NumPy and C++ Eigen are export-only.
         Quaternion input and output follow the selected order, except Eigen always copies WXYZ.
       </p>
+      <p>Copy link shares the current rotation at full precision. Open the link to restore it.</p>
       <p>Use the wheel over the preview to rotate the selected axis.</p>
     </div>
   </div>

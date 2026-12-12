@@ -38,6 +38,10 @@ The quaternion order selector controls display, input, and array, JSON and NumPy
 
 Choose 0–15 decimal places for copies. Low precision can make pasted rotations fail validation. Editors always open with plain arrays at five decimals, the default copy precision.
 
+## Sharing a rotation
+
+Select **Copy link** to share the current orientation. The URL fragment uses `#v1=x,y,z,w` with the full-precision normalized quaternion, independent of export format, ordering and precision. Opening the link or navigating between fragments restores that rotation. Invalid links leave the current rotation unchanged. Finish editing before following a link in the same tab.
+
 ## Tech stack
 - Vue 3 Composition API
 - TypeScript

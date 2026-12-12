@@ -30,7 +30,7 @@ Start a new session with this prompt, changing the number as needed.
 - [x] Plan 10 — Add axis-angle and rotation vector conversion
 - [x] Plan 11 — Add Euler angles
 - [x] Plan 12 — Add export formats, precision and quaternion ordering
-- [ ] Plan 13 — Add shareable rotation URLs
+- [x] Plan 13 — Add shareable rotation URLs
 - [ ] Plan 14 — Add undo and redo
 - [ ] Plan 15 — Add custom snap angles
 - [ ] Plan 16 — Add axis labels to the viewport
@@ -233,6 +233,11 @@ Each plan below starts from the completed core roadmap. Reuse the rotation model
 - Parse on load and fragment navigation. Validate all components. Ignore malformed links with useful feedback and preserve the last valid orientation.
 
 **Acceptance checks** Open a copied link in a fresh tab, test back/forward navigation and malformed fragments, and verify precision is independent of export settings.
+
+**Handoff — 2026-12-12**
+
+- Added `RotationLink.vue` and `src/utils/rotationLink.ts` for full-precision `#v1=x,y,z,w` links. Load and fragment changes use the rotation model. Invalid links and navigation during editing preserve the current rotation and draft.
+- Lint, formatting, 58 tests and build passed. Chromium verified clipboard links across export settings, fresh tabs, back/forward navigation, malformed fragments, protected drafts and 320px layout. Vite still warns about bundle size.
 
 ## Plan 14 — Add undo and redo
 
