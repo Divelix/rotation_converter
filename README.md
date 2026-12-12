@@ -25,9 +25,18 @@ Multiplying by the column vector (1, 0, 0) gives (0, 1, 0), so +X rotates to +Y.
 - Bun
 
 ## Contribution
-### How to run
+### Local development
+
+Install [Bun](https://bun.sh/) (CI uses 1.3.11). From the repository root, run `bun install --frozen-lockfile` to install dependencies.
+
+- Run `bun run dev` and open [the converter](http://localhost:5173/rotation_converter/).
+- Run `bun test` to check the rotation conversions and input validation.
+- Run `bun run build` to type-check the app and build it into `dist/`.
+
+### Optional VS Code dev container
+
 1. Install VSCode
-1. Install VSCode Extentions:
+1. Install these VS Code extensions
     - ms-azuretools.vscode-docker
     - ms-vscode-remote.remote-containers
     - Vue.volar

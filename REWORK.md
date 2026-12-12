@@ -19,7 +19,7 @@ Start a new session with this prompt, changing the number as needed.
 ### Progress
 
 - [x] Plan 1 — Correct conversion and input validation
-- [ ] Plan 2 — Expand mathematical tests and enforce them in CI
+- [x] Plan 2 — Expand mathematical tests and enforce them in CI
 - [ ] Plan 3 — Centralize rotation state and commands
 - [ ] Plan 4 — Consolidate editors and clipboard feedback
 - [ ] Plan 5 — Isolate rendering and manage WebGL resources
@@ -73,6 +73,12 @@ Start a new session with this prompt, changing the number as needed.
 - Document local install, development, test and build commands in the README. Keep the devcontainer instructions as an option.
 
 **Acceptance checks** A clean frozen install passes tests and build. Inspect the workflow for PR, main push and manual events. Confirm PRs cannot deploy. Report hosted checks as pending if only locally verified.
+
+**Handoff — 2026-12-12**
+
+- Expanded `tests/rotation.test.ts` with independent fixtures, sign and tolerance checks, and 216 deterministic five-decimal round trips per representation. No application API changes.
+- Updated `.github/workflows/deploy.yml` and README local setup for Bun 1.3.11. PRs only verify. Main pushes and manual runs deploy the verified artifact. Only deployment holds Pages write permissions and uses the Pages concurrency group.
+- Clean frozen install, `bun test` (20 passed) and `bun run build` passed. Checked workflow event conditions locally. Hosted Actions and Pages checks remain pending. Existing Three.js eval and bundle size warnings remain.
 
 ## Plan 3 — Centralize rotation state and commands
 
