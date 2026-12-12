@@ -97,6 +97,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .viewport {
+  overflow: clip;
   position: relative;
 }
 

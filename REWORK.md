@@ -275,3 +275,4 @@ Each plan below starts from the completed core roadmap. Reuse the rotation model
 
 - `createRotationScene` projects fixed axis tips during on-demand renders. `Vis3D.vue` owns the pointer-transparent labels and removes them on unmount.
 - All 66 tests, lint, formatting and build passed. Chromium verified several camera angles, resize, light and dark themes, pointer handling, idle frames and teardown at 320px and 1280px. Vite still warns about bundle size.
+- Final Chromium checks caught transient horizontal scrolling while resizing before the next render. The viewport now clips label overflow. Immediate resizing from desktop to 320px and both themes passed, along with all 67 tests, lint, formatting and build.
