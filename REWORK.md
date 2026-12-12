@@ -25,7 +25,7 @@ Start a new session with this prompt, changing the number as needed.
 - [x] Plan 5 — Isolate rendering and manage WebGL resources
 - [x] Plan 6 — Fix keyboard handling and accessible controls
 - [x] Plan 7 — Make the layout and viewport responsive
-- [ ] Plan 8 — Tighten types and remove unused code
+- [x] Plan 8 — Tighten types and remove unused code
 - [ ] Plan 9 — Standardize formatting and linting
 - [ ] Plan 10 — Add axis-angle and rotation vector conversion
 - [ ] Plan 11 — Add Euler angles
@@ -167,6 +167,11 @@ Start a new session with this prompt, changing the number as needed.
 - Keep behavior and unrelated formatting unchanged.
 
 **Acceptance checks** Search for unsafe assertions, stale inject keys and dead imports. Verify the app builds and tests pass. Smoke-test both themes and editors.
+
+**Handoff — 2026-12-12**
+
+- `useTheme.ts` supplies typed dark mode injection. Numeric parsing uses fixed-length tuples and `quaternionToRows` returns a `Matrix3Tuple`. Removed unused styles, link state and `Sliders.vue`. Display precision and validation tolerance remain independent.
+- `bun test` (31 passed) and `bun run build` passed. Checked for stale references and unsafe assertions. Chromium verified both editors, normalization and retries in both themes. Vite still warns about bundle size.
 
 ## Plan 9 — Standardize formatting and linting
 

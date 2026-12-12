@@ -64,7 +64,6 @@ button {
     min-width: 44px;
     min-height: 32px;
     font-size: 12pt;
-    border-width: 0px;
     cursor: pointer;
     color: var(--c-text-main);
     border: 1px solid var(--c-btn-border);

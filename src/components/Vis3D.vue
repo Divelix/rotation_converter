@@ -2,7 +2,8 @@
 import { useDevicePixelRatio, useResizeObserver } from '@vueuse/core'
 import { useRotation } from '@/composables/useRotation'
 import { createRotationScene } from '@/composables/rotationScene'
-import { onMounted, onBeforeUnmount, ref, inject, watch, type WritableComputedRef } from 'vue'
+import { useTheme } from '@/composables/useTheme'
+import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import Snap from './Snap.vue'
 
 import { useShortcuts } from '@/composables/useShortcuts'
@@ -13,7 +14,7 @@ const { quat, rotate, adjustSnap } = useRotation()
 const emit = defineEmits<{ reset: [] }>()
 const isAlt = useShortcuts(() => emit('reset'))
 defineExpose({ resetCamera })
-const isDark: WritableComputedRef<boolean> = inject("isDark")!
+const isDark = useTheme()
 const canvas = ref<HTMLCanvasElement | null>(null)
 const unavailable = ref(false)
 let scene: ReturnType<typeof createRotationScene> = null

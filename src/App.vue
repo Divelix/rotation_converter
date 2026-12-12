@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onUnmounted, provide, ref } from 'vue'
+import { darkModeKey } from './composables/useTheme'
 import { useDark } from '@vueuse/core'
 import Toast from './components/Toast.vue'
 import { createEditors, editorsKey } from './composables/useEditors'
@@ -24,7 +25,7 @@ provide(rotationKey, rotation)
 const editors = createEditors()
 provide(editorsKey, editors)
 onUnmounted(editors.clear)
-provide("isDark", useDark())
+provide(darkModeKey, useDark())
 
 </script>
 

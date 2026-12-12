@@ -4,8 +4,6 @@
   --c-light-11: #d8d8d8;
   --c-light-2: #aaaaaa;
   --c-light-3: #888888;
-  --c-light-4: #777777;
-  --c-light-5: #555555;
   --c-light-t: rgba(235, 235, 235, 0.64);
 
   --c-dark-0: #000000;
@@ -21,9 +19,6 @@
   --c-x: #ff0000;
   --c-y: #00ff00;
   --c-z: #0000ff;
-  --c-x-t: #ff000077;
-  --c-y-t: #00ff0077;
-  --c-z-t: #0000ff77;
 
   --quat-bg-alpha: 0.25;
   --c-bg-quat-x: rgba(255, 0, 0, var(--quat-bg-alpha));
@@ -42,7 +37,6 @@
 
   --c-bg-main: var(--c-light-2);
   --c-bg-accent: var(--c-light-11);
-  --c-bg-canvas: var(--c-light-2);
 
   --c-selection: var(--c-light-1);
   --c-bg-tooltip: var(--c-light-0);
@@ -66,7 +60,6 @@
 
   --c-bg-main: var(--c-dark-1);
   --c-bg-accent: var(--c-dark-2);
-  --c-bg-canvas: var(--c-dark-2);
 
   --c-selection: var(--c-dark-0);
   --c-bg-tooltip: var(--c-dark-0);
@@ -100,7 +93,6 @@ body {
     color 0.5s,
     background-color 0.5s;
   line-height: 1.6;
-  /* font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif; */
   font-family:
     Inter,
     -apple-system,

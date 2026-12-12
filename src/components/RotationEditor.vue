@@ -55,9 +55,13 @@ function apply() {
     close()
 }
 
-function normalize() {
+function applyNormalization() {
     if (!preview.value) return
     draft.value = preview.value
+    clearError()
+}
+
+function clearError() {
     invalid.value = false
     clear()
 }
@@ -69,9 +73,9 @@ function normalize() {
         <div class="content" v-if="editing">
             <div class="draft">
                 <textarea ref="textarea" v-model="draft" :aria-label="title"
-                    :aria-invalid="invalid" @input="invalid = false; clear()"></textarea>
+                    :aria-invalid="invalid" @input="clearError"></textarea>
                 <div v-if="preview" class="preview">
-                    <button @click="normalize">Normalize</button>
+                    <button @click="applyNormalization">Normalize</button>
                     <code>{{ preview }}</code>
                 </div>
             </div>

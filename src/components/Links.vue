@@ -1,8 +1,5 @@
 <script setup lang="ts">
-import { shallowRef } from 'vue';
 import IconGithub from './icons/IconGithub.vue';
-
-const isActive = shallowRef(false)
 </script>
 
 <template>

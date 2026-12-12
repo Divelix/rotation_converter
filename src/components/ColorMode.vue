@@ -2,9 +2,9 @@
 import { useToggle } from '@vueuse/core'
 import IconMoon from './icons/IconMoon.vue'
 import IconSun from './icons/IconSun.vue'
-import { inject, type WritableComputedRef } from 'vue';
+import { useTheme } from '@/composables/useTheme'
 
-const isDark: WritableComputedRef<boolean> = inject("isDark")!
+const isDark = useTheme()
 const toggleDark = useToggle(isDark)
 
 </script>
