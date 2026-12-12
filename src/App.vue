@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { provide, ref, shallowRef } from 'vue'
+import { onUnmounted, provide, ref, shallowRef } from 'vue'
 import { useDark } from '@vueuse/core'
-import { ToastType } from './types'
+import Toast from './components/Toast.vue'
+import { createEditors, editorsKey } from './composables/useEditors'
 import Vis3D from './components/Vis3D.vue'
 import VisControls from './components/VisControls.vue'
 import VisMat from './components/VisMat.vue'
@@ -20,10 +21,11 @@ function reset() {
 }
 
 provide(rotationKey, rotation)
-provide("isEdit", shallowRef(false))
+const editors = createEditors()
+provide(editorsKey, editors)
+provide("isEdit", editors.isEditing)
+onUnmounted(editors.clear)
 provide("isAlt", shallowRef(false))
-provide("toastMsg", shallowRef("Toast default text"))
-provide("toastType", shallowRef(ToastType.INFO))
 provide("isDark", useDark())
 
 </script>
@@ -46,6 +48,7 @@ provide("isDark", useDark())
       <VisQuat />
     </div>
   </main>
+  <Toast />
 </template>
 
 <style scoped>

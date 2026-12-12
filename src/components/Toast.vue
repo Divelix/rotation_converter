@@ -1,16 +1,13 @@
 <script setup lang="ts">
-import { ToastType } from '@/types';
-import { computed, inject, type ShallowRef } from 'vue';
+import { useEditors } from '@/composables/useEditors'
 
-const toastType: ShallowRef<ToastType> = inject("toastType")!
-const toastMsg: ShallowRef<String> = inject("toastMsg")!
-const isError = computed(() => toastType.value == ToastType.ERROR)
+const { toast } = useEditors()
 </script>
 
 <template>
-    <div class="toast-wrapper">
-        <div class="toast" :class="{ error: isError }">
-            {{ toastMsg }}
+    <div class="toast-wrapper" role="status" aria-live="polite" aria-atomic="true">
+        <div v-if="toast" :key="toast.id" class="toast" :class="{ error: toast.error }">
+            {{ toast.message }}
         </div>
     </div>
 </template>
@@ -18,6 +15,8 @@ const isError = computed(() => toastType.value == ToastType.ERROR)
 <style scoped>
 .toast-wrapper {
     position: fixed;
+    pointer-events: none;
+    z-index: 3;
     left: 50%;
     bottom: 20px;
     transform: translate(-50%, 0);
@@ -34,6 +33,6 @@ const isError = computed(() => toastType.value == ToastType.ERROR)
 }
 
 .error {
-    background-color: red;
+    background-color: #a12020;
 }
 </style>

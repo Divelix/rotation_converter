@@ -21,7 +21,7 @@ Start a new session with this prompt, changing the number as needed.
 - [x] Plan 1 — Correct conversion and input validation
 - [x] Plan 2 — Expand mathematical tests and enforce them in CI
 - [x] Plan 3 — Centralize rotation state and commands
-- [ ] Plan 4 — Consolidate editors and clipboard feedback
+- [x] Plan 4 — Consolidate editors and clipboard feedback
 - [ ] Plan 5 — Isolate rendering and manage WebGL resources
 - [ ] Plan 6 — Fix keyboard handling and accessible controls
 - [ ] Plan 7 — Make the layout and viewport responsive
@@ -106,6 +106,11 @@ Start a new session with this prompt, changing the number as needed.
 - Offer an explicit normalization action for finite nonzero, non-unit quaternion drafts. Show the proposed normalized value before application. Never silently accept a materially invalid quaternion.
 
 **Acceptance checks** Verify exclusive editing, immediate retry, cancel, normalized preview, successful and rejected clipboard writes, and repeated notifications. Test that errors preserve the draft and no stale toast appears when opening or cancelling.
+
+**Handoff — 2026-12-12**
+
+- `RotationEditor.vue` shares draft actions, focus and display slots. `useEditors()` provides exclusive editing, clipboard handling and persistent toast feedback. Quaternion normalization previews a replacement draft and requires a separate Apply.
+- `bun test` (26 passed) and `bun run build` passed. Chromium verified exclusive editing, retry, normalization, cancel, repeated clipboard success, unavailable clipboard and toast clearing. Unit tests cover denied and delayed writes. Existing Three.js eval and bundle size warnings remain.
 
 ## Plan 5 — Isolate rendering and manage WebGL resources
 

@@ -42,7 +42,7 @@ export function quaternionToRows(quaternion: Quaternion): number[] {
     return new Matrix3().setFromMatrix4(rotation).transpose().toArray()
 }
 
-type ParseResult = { quaternion: Quaternion } | { error: string }
+export type ParseResult = { quaternion: Quaternion } | { error: string }
 
 export function parseMatrix(text: string): ParseResult {
     const rows = parseRows(text)
@@ -71,4 +71,13 @@ export function parseQuaternion(text: string): ParseResult {
         return { error: 'Quaternion must have unit length' }
     }
     return { quaternion: quaternion.normalize() }
+}
+
+// Scale first so even very large and subnormal finite inputs have a safe norm.
+export function normalizationPreview(text: string) {
+    const values = parseNumbers(unwrap(text), 4)
+    if (!values || Math.abs(Math.hypot(...values) - 1) <= tolerance) return
+    const scale = Math.max(...values.map(Math.abs))
+    if (scale === 0) return
+    return new Quaternion().fromArray(values.map(value => value / scale)).normalize()
 }

@@ -1,14 +1,16 @@
 <script setup lang="ts">
+import { useEditors } from '@/composables/useEditors'
 import { useRotation } from '@/composables/useRotation'
 import IconReset from './icons/IconReset.vue';
 import CoordControl from './CoordControl.vue';
 
+const { isEditing } = useEditors()
 const { isLocal } = useRotation()
 defineEmits<{ reset: [] }>()
 </script>
 
 <template>
-    <div class="vis_controls">
+    <fieldset class="vis_controls" :disabled="isEditing">
         <div class="tooltip">
             <input type="checkbox" v-model="isLocal">
             <span class="tooltiptext">
@@ -23,12 +25,13 @@ defineEmits<{ reset: [] }>()
         <button class="reset" @click="$emit('reset')">
             <IconReset />
         </button>
-    </div>
+    </fieldset>
 </template>
 
 <style scoped>
 .vis_controls {
-    /* background-color: #00ffff77; */
+    border: 0;
+    padding: 0;
     display: flex;
     flex-direction: column;
     justify-content: space-evenly;

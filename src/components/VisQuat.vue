@@ -1,158 +1,29 @@
 <script setup lang="ts">
-import { computed, inject, nextTick, ref, shallowRef, watch, type Ref, type ShallowRef } from 'vue';
-import IconCopy from './icons/IconCopy.vue';
-import IconEdit from './icons/IconEdit.vue';
-import IconYes from './icons/IconYes.vue';
-import IconNo from './icons/IconNo.vue';
-import ActionButton from './ActionButton.vue';
-import { parseQuaternion } from '@/utils/rotation';
-import { ToastType } from '@/types';
-import * as Constants from '@/const';
-
 import { useRotation } from '@/composables/useRotation'
+import { parseQuaternion, normalizationPreview } from '@/utils/rotation'
+import { formatArray } from '@/utils/format'
+import RotationEditor from './RotationEditor.vue'
+import RotationNumber from './RotationNumber.vue'
 
-const COPY_TEXT = "Copied quaternion to clipboard"
-
-const isEdit: ShallowRef<Boolean> = inject("isEdit")!
-const toastMsg: ShallowRef<String> = inject("toastMsg")!
-const toastType: ShallowRef<ToastType> = inject("toastType")!
-const { quat, applyRotation } = useRotation()
-const isError: ShallowRef<Boolean> = shallowRef(false)
-const isEditQuat: ShallowRef<Boolean> = shallowRef(false)
-const quatStr = shallowRef("")
-const textarea: Ref<HTMLTextAreaElement | null> = ref(null)
-
-const isPositiveArr = computed(() => {
-    return quat.value.map(value => {
-        return value >= -Constants.SMALL_NUMBER
-    })
-})
-const absArr = computed(() => {
-    return quat.value.map(value => {
-        return Math.abs(value)
-    })
-})
-const closeToOneArr = computed(() => {
-    return quat.value.map(value => {
-        return 1 - Math.abs(value) < Constants.SMALL_NUMBER
-    })
-})
-
-const copyQuat = () => {
-    navigator.clipboard.writeText(quatStr.value)
-    toastMsg.value = COPY_TEXT
-    toastType.value = ToastType.INFO
+const { quat } = useRotation()
+function normalize(text: string) {
+    const preview = normalizationPreview(text)
+    return preview && formatArray(preview.toArray())
 }
-const openEdit = () => isEditQuat.value = true
-const closeEdit = () => isEditQuat.value = false
-
-function applyQuat() {
-    const result = parseQuaternion(quatStr.value)
-    if ('error' in result) {
-        toastMsg.value = result.error
-        toastType.value = ToastType.ERROR
-        isError.value = true
-        setTimeout(() => isError.value = false, 1000)
-        return
-    }
-
-    applyRotation(result.quaternion)
-    isEditQuat.value = false
-}
-
-function updateQuatStr(nums: readonly number[]) {
-    quatStr.value = '[\n';
-    for (let i = 0; i < nums.length; i++) {
-        if (i % 4 !== 0) {
-            quatStr.value += ',\n';
-        }
-        quatStr.value += "  "
-        quatStr.value += nums[i].toFixed(Constants.COPY_PRECISION);
-    }
-    quatStr.value += '\n]';
-}
-
-watch(isEditQuat, (newIsEditQuat) => {
-    isError.value = false
-    isEdit.value = newIsEditQuat
-    updateQuatStr(quat.value)
-    if (newIsEditQuat) {
-        nextTick(() => {
-            textarea.value!.focus()
-        })
-    }
-})
-watch(quat, (newQuat) => {
-    updateQuatStr(newQuat)
-}, { immediate: true })
 </script>
 
 <template>
-    <div class="quat">
-        <h2>Quaternion</h2>
-        <div class="content" v-if="isEditQuat">
-            <textarea ref="textarea" v-model="quatStr" @focus="($event.target as HTMLTextAreaElement).select()"
-                :class="{ error: isError }"></textarea>
-            <div class="action-buttons">
-                <ActionButton @btn-click="applyQuat">
-                    <template #icon>
-                        <IconYes />
-                    </template>
-                </ActionButton>
-                <ActionButton @btn-click="closeEdit">
-                    <template #icon>
-                        <IconNo />
-                    </template>
-                </ActionButton>
+    <RotationEditor title="Quaternion" :text="formatArray(quat)" :parse="parseQuaternion" :normalize="normalize">
+        <div class="quat-grid">
+            <div v-for="(axis, i) in ['x', 'y', 'z', 'w']" :key="axis" :class="axis">
+                <div class="axis-value"><RotationNumber :value="quat[i]" /></div>
+                <div class="axis-label">{{ axis.toUpperCase() }}</div>
             </div>
         </div>
-        <div class="content" v-else>
-            <div class="quat-grid">
-                <div v-for="(axis, i) in ['x', 'y', 'z', 'w']" :key="i" :class="axis">
-                    <div class="axis-value" :class="{ one: closeToOneArr[i] }">
-                        <span :class="{ invisible: isPositiveArr[i] }">-</span>
-                        {{ absArr[i].toFixed(Constants.DISPLAY_PRECISION) }}
-                    </div>
-                    <div class="axis-label">{{ axis.toUpperCase() }}</div>
-                </div>
-            </div>
-            <div class="action-buttons">
-                <ActionButton @btn-click="copyQuat">
-                    <template #icon>
-                        <IconCopy />
-                    </template>
-                </ActionButton>
-                <ActionButton @btn-click="openEdit">
-                    <template #icon>
-                        <IconEdit />
-                    </template>
-                </ActionButton>
-            </div>
-        </div>
-    </div>
+    </RotationEditor>
 </template>
 
 <style scoped>
-h2 {
-    color: var(--c-text-accent);
-}
-
-.quat {
-    background-color: var(--c-bg-accent);
-    border-radius: var(--cont-border-radius);
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    place-content: center;
-    align-items: center;
-}
-
-.content {
-    display: flex;
-    align-items: center;
-    gap: 1em;
-}
-
 .quat-grid {
     display: flex;
     user-select: none;
@@ -186,38 +57,4 @@ h2 {
     background-color: var(--c-bg-quat-w);
 }
 
-.content {
-    display: flex;
-    gap: 5px;
-}
-
-textarea {
-    resize: none;
-    background-color: var(--c-btn-bg);
-    border-color: var(--c-btn-border);
-    border-radius: 10px;
-    color: var(--c-text-accent);
-    width: 400px;
-    height: 120px;
-    padding: 10px;
-    margin: 10px;
-}
-
-.action-buttons {
-    display: flex;
-    flex-direction: column;
-    gap: 1em;
-}
-
-.invisible {
-    opacity: 0;
-}
-
-.one {
-    color: var(--c-text-accent);
-}
-
-.error {
-    border-color: var(--c-error);
-}
 </style>
