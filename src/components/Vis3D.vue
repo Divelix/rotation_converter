@@ -1,45 +1,24 @@
 <script setup lang="ts">
 import { useRotation } from '@/composables/useRotation'
-import { BufferGeometry, CylinderGeometry, Group, Line, LineBasicMaterial, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three'
-import { onMounted, ref, inject, watch, type ShallowRef, computed, type WritableComputedRef } from 'vue'
-import { OrbitControls } from 'three/examples/jsm/Addons.js';
+import { createRotationScene } from '@/composables/rotationScene'
+import { onMounted, onBeforeUnmount, ref, inject, watch, type ShallowRef, type WritableComputedRef } from 'vue'
 import Snap from './Snap.vue'
 
-// Constants
-const [W, H] = [500, 500]
-const CAM_POS = new Vector3(2, 2, 2)
-const CAM_LOOKAT = new Vector3(0, 0, 0)
-const AXIS_LEN = 2
-const CYL_RADIUS = 0.05
-const CYL_LENGTH = 1
-const CYL_RESOLUTION = 10
-const DARK_COLOR = 0x222222
-const LIGHT_COLOR = 0xd8d8d8
-
-// Reactive stuff
 const isEdit: ShallowRef<Boolean> = inject("isEdit")!
 const isAlt: ShallowRef<Boolean> = inject("isAlt")!
 const { isLocal, quat, rotate, selectAxis, adjustSnap } = useRotation()
 const emit = defineEmits<{ reset: [] }>()
 defineExpose({ resetCamera })
-const isDark: WritableComputedRef<Boolean> = inject("isDark")!
-const canvasBgColor = computed(() => isDark.value ? DARK_COLOR : LIGHT_COLOR)
+const isDark: WritableComputedRef<boolean> = inject("isDark")!
 const canvas = ref<HTMLCanvasElement | null>(null)
+const unavailable = ref(false)
+let scene: ReturnType<typeof createRotationScene> = null
 
-// Variables
-let controls: OrbitControls
-let renderer: WebGLRenderer
-
-// Watchers
-watch(isDark, () => {
-  renderer.setClearColor(canvasBgColor.value)
-})
+watch(isDark, dark => scene?.setTheme(dark))
+watch(quat, value => scene?.setOrientation(value))
 
 function resetCamera() {
-  camera.position.x = CAM_POS.x
-  camera.position.y = CAM_POS.y
-  camera.position.z = CAM_POS.z
-  camera.lookAt(CAM_LOOKAT)
+  scene?.resetCamera()
 }
 
 function handleScroll(event: WheelEvent) {
@@ -110,7 +89,7 @@ function onKeydown(event: KeyboardEvent) {
       selectAxis('z')
       break
     case "KeyV":
-      renderer.setSize(300, 300)
+      scene?.resize(300, 300)
       break
   }
 }
@@ -130,104 +109,37 @@ function onKeyup(event: KeyboardEvent) {
   }
 }
 
-// Setup scene
-const scene = new Scene()
-const staticFrame = new Group() // static frame
-const rotFrame = new Group() // rotational frame
-staticFrame.rotation.x = -Math.PI / 2
-staticFrame.rotation.z = -Math.PI / 2
-staticFrame.add(rotFrame)
-
-watch(quat, value => {
-  rotFrame.quaternion.fromArray(value)
-}, { immediate: true })
-
-const camera = new PerspectiveCamera(
-  45,
-  W / H,
-  0.1,
-  1000
-)
-resetCamera()
-scene.add(camera)
-
-// Axes
-const xLine = new Line(
-  new BufferGeometry().setFromPoints([
-    new Vector3(0, 0, 0),
-    new Vector3(AXIS_LEN, 0, 0),
-  ]),
-  new LineBasicMaterial({ color: 0xff0000 })
-)
-
-const yLine = new Line(
-  new BufferGeometry().setFromPoints([
-    new Vector3(0, 0, 0),
-    new Vector3(0, 2, 0),
-  ]),
-  new LineBasicMaterial({ color: 0x00ff00 })
-)
-
-const zLine = new Line(
-  new BufferGeometry().setFromPoints([
-    new Vector3(0, 0, 0),
-    new Vector3(0, 0, 2),
-  ]),
-  new LineBasicMaterial({ color: 0x0000ff })
-)
-staticFrame.add(xLine, yLine, zLine)
-scene.add(staticFrame)
-
-// Frame
-const xCyl = new Mesh(
-  new CylinderGeometry(CYL_RADIUS, CYL_RADIUS, CYL_LENGTH, CYL_RESOLUTION),
-  new MeshBasicMaterial({ color: 0xff0000 })
-)
-xCyl.rotation.z = Math.PI / 2
-xCyl.position.x = CYL_LENGTH / 2
-
-const yCyl = new Mesh(
-  new CylinderGeometry(CYL_RADIUS, CYL_RADIUS, CYL_LENGTH, CYL_RESOLUTION),
-  new MeshBasicMaterial({ color: 0x00ff00 })
-)
-yCyl.rotation.x = 0
-yCyl.position.y = CYL_LENGTH / 2
-
-const zCyl = new Mesh(
-  new CylinderGeometry(CYL_RADIUS, CYL_RADIUS, CYL_LENGTH, CYL_RESOLUTION),
-  new MeshBasicMaterial({ color: 0x0000ff })
-)
-zCyl.rotation.x = Math.PI / 2
-zCyl.position.z = CYL_LENGTH / 2
-rotFrame.add(xCyl, yCyl, zCyl)
-
-const loop = () => {
-  renderer.render(scene, camera)
-  requestAnimationFrame(loop)
-}
-
 onMounted(() => {
-  renderer = new WebGLRenderer({
-    canvas: canvas.value as unknown as HTMLCanvasElement,
-    antialias: true,
-  })
-  renderer.setClearColor(canvasBgColor.value)
-  // renderer.setSize(W, H)
-  renderer.render(scene, camera)
-  controls = new OrbitControls(camera, renderer.domElement)
-  controls.enablePan = false
-  controls.enableZoom = false
-  canvas.value?.addEventListener('wheel', handleScroll)
   window.addEventListener("keydown", onKeydown)
   window.addEventListener("keyup", onKeyup)
   window.addEventListener("blur", handleBlur)
-  loop()
+
+  if (!canvas.value) return
+  scene = createRotationScene(canvas.value)
+  if (!scene) {
+    unavailable.value = true
+    return
+  }
+  scene.setTheme(isDark.value)
+  scene.setOrientation(quat.value)
+  scene.resize(canvas.value.clientWidth, canvas.value.clientHeight)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener("keydown", onKeydown)
+  window.removeEventListener("keyup", onKeyup)
+  window.removeEventListener("blur", handleBlur)
+  scene?.dispose()
+  scene = null
 })
 </script>
 
 <template>
   <div class="container">
-    <canvas width="500" height="500" ref="canvas"></canvas>
+    <p v-if="unavailable" class="fallback" role="status">
+      WebGL is unavailable. You can still edit and convert rotations.
+    </p>
+    <canvas v-else width="500" height="500" ref="canvas" @wheel="handleScroll"></canvas>
     <div class="snap">
       <Snap />
     </div>
@@ -279,7 +191,15 @@ span {
   color: var(--c-z)
 }
 
-canvas {
+.fallback {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 2rem;
+  background-color: var(--c-bg-accent);
+}
+
+.fallback, canvas {
   width: 500px;
   height: 500px;
   border-radius: var(--cont-border-radius);

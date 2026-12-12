@@ -22,7 +22,7 @@ Start a new session with this prompt, changing the number as needed.
 - [x] Plan 2 — Expand mathematical tests and enforce them in CI
 - [x] Plan 3 — Centralize rotation state and commands
 - [x] Plan 4 — Consolidate editors and clipboard feedback
-- [ ] Plan 5 — Isolate rendering and manage WebGL resources
+- [x] Plan 5 — Isolate rendering and manage WebGL resources
 - [ ] Plan 6 — Fix keyboard handling and accessible controls
 - [ ] Plan 7 — Make the layout and viewport responsive
 - [ ] Plan 8 — Tighten types and remove unused code
@@ -122,6 +122,11 @@ Start a new session with this prompt, changing the number as needed.
 - Expose a resize method for Plan 7. Preserve the existing frame orientation, colors, camera and orbit behavior.
 
 **Acceptance checks** Verify no continuous renders while idle. Orbit, reset, edit and change theme. Mount and unmount repeatedly without accumulating listeners or canvases. Simulate WebGL initialization failure and verify conversion still works.
+
+**Handoff — 2026-12-12**
+
+- `src/composables/rotationScene.ts` owns the camera, frames, orbit controls and on-demand rendering. Use `resize(width, height, pixelRatio)` for responsive sizing. `Vis3D.vue` cleans up on unmount and keeps numeric conversion available without WebGL.
+- `bun test` and `bun run build` passed. Chromium verified idle rendering, orbit, camera reset, quaternion edits, theme changes, repeated mounts and unmounts, and editing with WebGL disabled. Vite still warns about bundle size.
 
 ## Plan 6 — Fix keyboard handling and accessible controls
 
