@@ -57,12 +57,10 @@ export function createShortcuts(rotation: ReturnType<typeof useRotation>, reset:
         break
       case 'ArrowUp':
       case 'KeyK':
-        adjustSnap(1)
-        break
+        return adjustSnap(1)
       case 'ArrowDown':
       case 'KeyJ':
-        adjustSnap(-1)
-        break
+        return adjustSnap(-1)
       case 'ArrowLeft':
       case 'KeyH':
         rotate(1)

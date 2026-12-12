@@ -20,7 +20,7 @@ const active = shallowRef(false)
           <td>Key</td>
         </tr>
         <tr>
-          <td>Hold to adjust snap via wheel</td>
+          <td>Hold to adjust π/n via wheel</td>
           <td>Alt</td>
         </tr>
         <tr>
@@ -44,11 +44,11 @@ const active = shallowRef(false)
           <td>Z / F / 3</td>
         </tr>
         <tr>
-          <td>Snap size increase</td>
+          <td>Increase π/n step</td>
           <td>Up / K</td>
         </tr>
         <tr>
-          <td>Snap size decrease</td>
+          <td>Decrease π/n step</td>
           <td>Down / J</td>
         </tr>
         <tr>
@@ -92,6 +92,10 @@ const active = shallowRef(false)
         Quaternion input and output follow the selected order, except Eigen always copies WXYZ.
       </p>
       <p>Copy link shares the current rotation at full precision. Open the link to restore it.</p>
+      <p>
+        In Custom mode enter a positive step up to 360° or 2π radians. Snap shortcuts only adjust
+        π/n. Each mode remembers its step.
+      </p>
       <p>Use the wheel over the preview to rotate the selected axis.</p>
     </div>
   </div>

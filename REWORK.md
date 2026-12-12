@@ -32,7 +32,7 @@ Start a new session with this prompt, changing the number as needed.
 - [x] Plan 12 — Add export formats, precision and quaternion ordering
 - [x] Plan 13 — Add shareable rotation URLs
 - [x] Plan 14 — Add undo and redo
-- [ ] Plan 15 — Add custom snap angles
+- [x] Plan 15 — Add custom snap angles
 - [ ] Plan 16 — Add axis labels to the viewport
 
 ## Plan 1 — Correct conversion and input validation
@@ -257,6 +257,11 @@ Each plan below starts from the completed core roadmap. Reuse the rotation model
 - Route wheel, button and keyboard rotation through the same step calculation. Define how snap adjustment shortcuts work in custom mode and update Help.
 
 **Acceptance checks** Verify 15°, π/6 and invalid values, mode changes, keyboard and wheel consistency, and unchanged orientation when editing the step size.
+
+**Handoff — 2026-12-12**
+
+- `useRotation` exposes `snapMode` and `setCustomStep(value, unit)`. Custom accepts positive steps up to one turn. Invalid drafts retain the previous step. Fraction shortcuts are inactive in Custom mode.
+- All 64 tests, lint, formatting and build passed. Chromium verified 15°, π/6, invalid drafts, mode changes, keyboard, buttons, wheel and the 320px layout. Vite still warns about bundle size.
 
 ## Plan 16 — Add axis labels to the viewport
 

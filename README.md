@@ -18,6 +18,12 @@ Multiplying by the column vector (1, 0, 0) gives (0, 1, 0), so +X rotates to +Y.
 
 **Previously copied matrices** used columns as rows. Pasting an old export now gives the inverse rotation. Transpose the old matrix before pasting to preserve its original orientation.
 
+## Snap size
+
+The axis buttons, rotation keys and wheel over the preview use the same step. Choose **π/n** for fractions of a half turn (n from 1 to 100). Use +/−, Up/K, Down/J or Alt+wheel to adjust the fraction.
+
+Choose **Custom** for a finite positive angle up to 360° or 2π radians. For example, enter 15 in degrees for a π/12 step or 0.5235987755982988 in radians for a π/6 step. Invalid input keeps the last valid step. Switching modes preserves each setting. Fraction adjustment shortcuts are inactive in Custom mode. Changing the step leaves the rotation unchanged.
+
 ## Axis-angle and rotation vector
 
 Enter axis-angle as `[x, y, z, angle]` with a unit axis and an angle in radians (default) or degrees. A rotation vector is the unit axis multiplied by the angle in radians. For example, `[0, 0, 1, 1.57080]` and the rotation vector `[0, 0, 1.57080]` both represent approximately +90° about Z.

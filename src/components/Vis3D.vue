@@ -82,6 +82,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .snap {
+  flex-wrap: wrap;
   display: flex;
   justify-content: center;
   align-items: center;

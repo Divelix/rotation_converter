@@ -1,3 +1,4 @@
+import { toRadians, type AngleUnit } from '../utils/angles'
 import {
   computed,
   inject,
@@ -38,13 +39,26 @@ export function createRotation() {
   const currAxis = ref<Axis>('x')
   const isLocal = ref(true)
   const snapDenom = ref(6)
-  const snapSize = computed(() => Math.PI / snapDenom.value)
+  const snapMode = ref<'fraction' | 'custom'>('fraction')
+  const customStep = ref(Math.PI / 6)
+  const snapSize = computed(() =>
+    snapMode.value === 'custom' ? customStep.value : Math.PI / snapDenom.value
+  )
+
+  function setCustomStep(value: number, unit: AngleUnit) {
+    const radians = toRadians(value, unit)
+    if (!Number.isFinite(radians) || radians <= 0 || radians > 2 * Math.PI) return false
+    customStep.value = radians
+    return true
+  }
 
   function adjustSnap(direction: 1 | -1) {
+    if (snapMode.value === 'custom') return false
     snapDenom.value = Math.max(
       MIN_SNAP_DENOM,
       Math.min(MAX_SNAP_DENOM, snapDenom.value - direction)
     )
+    return true
   }
 
   function selectAxis(axis: Axis) {
@@ -96,6 +110,9 @@ export function createRotation() {
     currAxis: readonly(currAxis),
     isLocal,
     snapDenom: readonly(snapDenom),
+    snapMode,
+    customStep: readonly(customStep),
+    setCustomStep,
     snapSize,
     adjustSnap,
     selectAxis,
