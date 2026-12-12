@@ -79,6 +79,10 @@ const active = shallowRef(false)
         radians or degrees. Near gimbal lock (middle angle ±90°), different triples can describe the
         same orientation.
       </p>
+      <p>
+        Copy uses 0–15 decimals. Paste plain arrays or JSON. NumPy and C++ Eigen are export-only.
+        Quaternion input and output follow the selected order, except Eigen always copies WXYZ.
+      </p>
       <p>Use the wheel over the preview to rotate the selected axis.</p>
     </div>
   </div>

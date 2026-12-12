@@ -6,6 +6,7 @@ import Toast from './components/Toast.vue'
 import { createEditors, editorsKey } from './composables/useEditors'
 import Vis3D from './components/Vis3D.vue'
 import VisControls from './components/VisControls.vue'
+import ExportSettings from './components/ExportSettings.vue'
 import VisMat from './components/VisMat.vue'
 import VisAxisAngle from './components/VisAxisAngle.vue'
 import VisEuler from './components/VisEuler.vue'
@@ -44,6 +45,7 @@ provide(darkModeKey, useDark())
       <VisControls @reset="reset" />
     </div>
     <div class="repr">
+      <ExportSettings />
       <VisMat />
       <VisQuat />
       <VisAxisAngle />

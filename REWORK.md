@@ -29,7 +29,7 @@ Start a new session with this prompt, changing the number as needed.
 - [x] Plan 9 — Standardize formatting and linting
 - [x] Plan 10 — Add axis-angle and rotation vector conversion
 - [x] Plan 11 — Add Euler angles
-- [ ] Plan 12 — Add export formats, precision and quaternion ordering
+- [x] Plan 12 — Add export formats, precision and quaternion ordering
 - [ ] Plan 13 — Add shareable rotation URLs
 - [ ] Plan 14 — Add undo and redo
 - [ ] Plan 15 — Add custom snap angles
@@ -221,6 +221,11 @@ Each plan below starts from the completed core roadmap. Reuse the rotation model
 - Label input and output ordering clearly. Respect format-specific constructor semantics, especially Eigen quaternion arguments. Keep formatting independent of stored precision. Explain any export-only formats.
 
 **Acceptance checks** Test fixtures for a nonsymmetric matrix and a quaternion with four distinct components. Verify JSON parses, default output round-trips and format changes leave the scene unchanged.
+
+**Handoff — 2026-12-12**
+
+- `src/utils/format.ts` exports `serialize` for all five representations. Editor settings control copy format, 0–15 decimal places and quaternion order. Drafts use five-decimal plain arrays, and Eigen quaternions always use WXYZ.
+- Lint, formatting check, all 55 tests and build passed. Chromium verified clipboard formats, unchanged canvas, WXYZ edits and normalization at 320 px. Vite still warns about bundle size.
 
 ## Plan 13 — Add shareable rotation URLs
 

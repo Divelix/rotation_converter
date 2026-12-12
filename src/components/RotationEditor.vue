@@ -2,6 +2,7 @@
 import { computed, nextTick, ref } from 'vue'
 import { useEditors } from '@/composables/useEditors'
 import { useRotation } from '@/composables/useRotation'
+import { serialize, defaultSettings, type Representation } from '@/utils/format'
 import type { ParseResult } from '@/utils/rotation'
 import ActionButton from './ActionButton.vue'
 import IconCopy from './icons/IconCopy.vue'
@@ -11,12 +12,12 @@ import IconNo from './icons/IconNo.vue'
 
 const props = defineProps<{
   title: string
-  text: string
+  data: Representation
   parse: (text: string) => ParseResult
   normalize?: (text: string) => string | undefined
 }>()
 const id = Symbol()
-const { active, isEditing, copy, notify, clear } = useEditors()
+const { settings, active, isEditing, copy, notify, clear } = useEditors()
 const { applyRotation } = useRotation()
 const editing = computed(() => active.value === id)
 const draft = ref('')
@@ -29,7 +30,7 @@ function open() {
   if (isEditing.value) return
   clear()
   active.value = id
-  draft.value = props.text
+  draft.value = serialize(props.data, { ...defaultSettings, order: settings.order })
   invalid.value = false
   nextTick(() => {
     textarea.value?.focus()
@@ -93,7 +94,10 @@ function clearError() {
     <div class="content" v-else>
       <slot />
       <div class="action-buttons">
-        <ActionButton :aria-label="'Copy ' + title" :disabled="isEditing" @click="copy(text, title)"
+        <ActionButton
+          :aria-label="'Copy ' + title"
+          :disabled="isEditing"
+          @click="copy(serialize(data, settings), title)"
           ><IconCopy
         /></ActionButton>
         <ActionButton

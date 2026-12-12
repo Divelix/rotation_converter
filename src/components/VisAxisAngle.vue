@@ -10,7 +10,6 @@ import {
   parseRotationVector,
   quaternionToAxisAngle,
 } from '@/utils/axisAngle'
-import { formatArray } from '@/utils/format'
 import RotationEditor from './RotationEditor.vue'
 import VectorValues from './VectorValues.vue'
 
@@ -24,13 +23,17 @@ const vector = computed(() => axisAngleToVector(axisAngle.value))
 <template>
   <RotationEditor
     title="Axis-angle"
-    :text="formatArray(displayed)"
+    :data="{ kind: 'vector', values: displayed }"
     :parse="(text) => parseAxisAngle(text, unit)"
   >
     <template #settings><AngleSettings v-model="unit" /></template>
     <VectorValues :values="displayed" :labels="['X', 'Y', 'Z', 'θ']" />
   </RotationEditor>
-  <RotationEditor title="Rotation vector" :text="formatArray(vector)" :parse="parseRotationVector">
+  <RotationEditor
+    title="Rotation vector"
+    :data="{ kind: 'vector', values: vector }"
+    :parse="parseRotationVector"
+  >
     <VectorValues :values="vector" :labels="['X (rad)', 'Y (rad)', 'Z (rad)']" />
   </RotationEditor>
 </template>

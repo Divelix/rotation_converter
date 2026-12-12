@@ -4,7 +4,7 @@ Rotation converter is a web page that allows to easily adjust rotation in 3D vie
 
 ## Rotation conventions
 
-Rotations are right-handed and active. They rotate column vectors by multiplication on the left (`v′ = R v`). The display, editors and clipboard use matrix rows and quaternion order `[x, y, z, w]`.
+Rotations are right-handed and active. They rotate column vectors by multiplication on the left (`v′ = R v`). The display, editors and clipboard use matrix rows and default to quaternion order `[x, y, z, w]`.
 
 For example, starting from identity, click Z+ three times at the default step of π/6. The resulting +90° rotation about Z has matrix
 
@@ -29,6 +29,14 @@ Display and copy use angles from 0 to π radians (180°). Identity uses `[1, 0, 
 Enter and copy Euler angles as `[X, Y, Z]` in radians (default) or degrees. The order selector chooses the sequence of intrinsic rotations about moving axes. For example, XYZ (default) turns about X, then the rotated Y, then the rotated Z. It gives the matrix `Rx(X) Ry(Y) Rz(Z)`. Changing the order or units keeps the orientation and updates the displayed angles. The Euler and axis-angle editors have independent unit selectors.
 
 Different triples can represent the same orientation. Near gimbal lock, when the middle turn approaches ±90°, the outer angles can change sharply. At the singularity, Three.js sets one of them to zero.
+
+## Copy formats and quaternion order
+
+Copy a plain array (default), compact JSON, a NumPy expression using `np.array`, or a C++ Eigen expression. The last two are export-only. Eigen uses row-wise matrix initialization, `Quaterniond(w, x, y, z)`, and numeric vectors for axis-angle, rotation vector and Euler values in the displayed units.
+
+The quaternion order selector controls display, input, and array, JSON and NumPy output. Select XYZW (default) or WXYZ. Eigen always takes WXYZ. Changing format, order or copy precision leaves the stored orientation alone.
+
+Choose 0–15 decimal places for copies. Low precision can make pasted rotations fail validation. Editors always open with plain arrays at five decimals, the default copy precision.
 
 ## Tech stack
 - Vue 3 Composition API

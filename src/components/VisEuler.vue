@@ -4,7 +4,6 @@ import type { EulerOrder } from 'three'
 import { useRotation } from '@/composables/useRotation'
 import type { AngleUnit } from '@/utils/angles'
 import { parseEuler, quaternionToEuler } from '@/utils/euler'
-import { formatArray } from '@/utils/format'
 import AngleSettings from './AngleSettings.vue'
 import RotationEditor from './RotationEditor.vue'
 import VectorValues from './VectorValues.vue'
@@ -18,7 +17,7 @@ const angles = computed(() => quaternionToEuler(quat.value, order.value, unit.va
 <template>
   <RotationEditor
     title="Euler angles"
-    :text="formatArray(angles)"
+    :data="{ kind: 'vector', values: angles }"
     :parse="(text) => parseEuler(text, order, unit)"
   >
     <template #settings><AngleSettings v-model="unit" v-model:order="order" /></template>

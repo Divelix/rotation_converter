@@ -2,17 +2,19 @@
 import { computed } from 'vue'
 import { useRotation } from '@/composables/useRotation'
 import { parseMatrix } from '@/utils/rotation'
-import { formatArray } from '@/utils/format'
 import RotationEditor from './RotationEditor.vue'
 import RotationNumber from './RotationNumber.vue'
 
 const { rotMat } = useRotation()
 const rows = computed(() => [0, 3, 6].map((i) => rotMat.value.slice(i, i + 3)))
-const text = computed(() => '[\n  ' + rows.value.map(formatArray).join(',\n  ') + '\n]')
 </script>
 
 <template>
-  <RotationEditor title="Rotation Matrix" :text="text" :parse="parseMatrix">
+  <RotationEditor
+    title="Rotation Matrix"
+    :data="{ kind: 'matrix', values: rotMat }"
+    :parse="parseMatrix"
+  >
     <table>
       <tbody>
         <tr v-for="(row, i) in rows" :key="i">

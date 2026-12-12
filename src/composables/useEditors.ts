@@ -1,6 +1,9 @@
-import { computed, inject, shallowRef, type InjectionKey } from 'vue'
+import { computed, inject, reactive, shallowRef, type InjectionKey } from 'vue'
+
+import { defaultSettings } from '../utils/format'
 
 export function createEditors() {
+  const settings = reactive({ ...defaultSettings })
   const active = shallowRef<symbol>()
   const isEditing = computed(() => active.value !== undefined)
   const toast = shallowRef<{ id: number; message: string; error: boolean }>()
@@ -30,7 +33,7 @@ export function createEditors() {
     }
   }
 
-  return { active, isEditing, toast, notify, clear, copy }
+  return { settings, active, isEditing, toast, notify, clear, copy }
 }
 
 export const editorsKey: InjectionKey<ReturnType<typeof createEditors>> = Symbol('editors')

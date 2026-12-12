@@ -1,3 +1,4 @@
+import type { QuaternionOrder } from './format'
 import { Matrix3, Matrix4, Quaternion, type Matrix3Tuple, type Vector3Tuple } from 'three'
 
 // Allow for rounding each component to five decimal places.
@@ -63,11 +64,18 @@ export function parseMatrix(text: string): ParseResult {
   return { quaternion: new Quaternion().setFromRotationMatrix(rotation).normalize() }
 }
 
-export function parseQuaternion(text: string): ParseResult {
+function quaternionEntries(text: string, order: QuaternionOrder) {
   const values = parseNumbers(unwrap(text), 4)
+  if (!values || order === 'XYZW') return values
+  const [w, x, y, z] = values
+  return [x, y, z, w] as const
+}
+
+export function parseQuaternion(text: string, order: QuaternionOrder = 'XYZW'): ParseResult {
+  const values = quaternionEntries(text, order)
   if (!values) return { error: 'Expected four finite quaternion entries' }
 
-  const quaternion = new Quaternion().fromArray(values)
+  const quaternion = new Quaternion(...values)
   if (Math.abs(quaternion.length() - 1) > validationTolerance) {
     return { error: 'Quaternion must have unit length' }
   }
@@ -75,8 +83,8 @@ export function parseQuaternion(text: string): ParseResult {
 }
 
 // Scale first so even very large and subnormal finite inputs have a safe norm.
-export function normalizationPreview(text: string) {
-  const values = parseNumbers(unwrap(text), 4)
+export function normalizationPreview(text: string, order: QuaternionOrder = 'XYZW') {
+  const values = quaternionEntries(text, order)
   if (!values || Math.abs(Math.hypot(...values) - 1) <= validationTolerance) return
   const scale = Math.max(...values.map(Math.abs))
   if (scale === 0) return
