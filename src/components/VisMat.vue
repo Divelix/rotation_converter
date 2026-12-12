@@ -5,13 +5,11 @@ import IconEdit from './icons/IconEdit.vue';
 import IconYes from './icons/IconYes.vue';
 import IconNo from './icons/IconNo.vue';
 import ActionButton from './ActionButton.vue';
-import { Matrix3 } from 'three';
+import { parseMatrix } from '@/utils/rotation';
 import { ToastType } from '@/types';
 import * as Constants from '@/const';
 
 const COPY_TEXT = "Copied matrix to clipboard"
-const PARSE_ERROR_TEXT = "Matrix parsing error"
-const ORTHO_ERROR_TEXT = "Matrix must be orthonormal"
 
 const isEdit: ShallowRef<Boolean> = inject("isEdit")!
 const toastMsg: ShallowRef<String> = inject("toastMsg")!
@@ -20,6 +18,7 @@ const isError: ShallowRef<Boolean> = shallowRef(false)
 const isEditMat: ShallowRef<Boolean> = shallowRef(false)
 const isMatApply: ShallowRef<Boolean> = inject("isMatApply")!
 const rotMat: Ref<number[]> = inject("rotMat")!
+const quat: Ref<number[]> = inject("quat")!
 const matStr = shallowRef("")
 const textarea: Ref<HTMLTextAreaElement | null> = ref(null)
 
@@ -46,49 +45,20 @@ const copyMat = () => {
 }
 const openEdit = () => isEditMat.value = true
 const closeEdit = () => isEditMat.value = false
-const parse9floats = (input: String): number[] | null => {
-    const regex: RegExp = /[-+]?[0-9]*\.?[0-9]+([eE][-+]?[0-9]+)?/g;
-    const matches: RegExpMatchArray | null = input.match(regex);
-    if (!matches) return null
-    const nums = matches.map(match => parseFloat(match));
-    if (nums.length != 9) return null
-    return nums
-}
-
-const isOrthNorm = (nums: number[]): boolean => {
-    const mat = new Matrix3().fromArray(nums)
-    // Check if orthogonal
-    const product = mat.multiply(mat.clone().transpose())
-    const areEqual = (a1: number[], a2: number[]) => a1.every((val, idx) => val === a2[idx])
-    const isOrthogonal = areEqual(product.elements, new Matrix3().identity().elements)
-
-    // Check if normal
-    const isNormal = Math.abs(mat.determinant() - 1) < Constants.SMALL_NUMBER
-    return isOrthogonal && isNormal
-}
 
 function applyMat() {
-    const nums = parse9floats(matStr.value) // parse numbers from string
-    if (!nums) {
-        // throw SyntaxError("Parse error: matrix format is incorrect")
-        toastMsg.value = PARSE_ERROR_TEXT
+    const result = parseMatrix(matStr.value)
+    if ('error' in result) {
+        toastMsg.value = result.error
         toastType.value = ToastType.ERROR
         isError.value = true
-    }
-    const isRot = isOrthNorm(nums!) // check if correct rotation matrix  
-    if (!isRot) {
-        // throw SyntaxError("Rotation matrix MUST be orthonormal")
-        toastMsg.value = ORTHO_ERROR_TEXT
-        toastType.value = ToastType.ERROR
-        isError.value = true
-    }
-    if (!isError.value) {
-        rotMat.value = nums!
-        isEditMat.value = false
-        isMatApply.value = true
-    } else {
         setTimeout(() => isError.value = false, 1000)
+        return
     }
+
+    quat.value = result.quaternion.toArray()
+    isEditMat.value = false
+    isMatApply.value = true
 }
 
 function updateMatStr(nums: number[]) {
@@ -109,6 +79,7 @@ function updateMatStr(nums: number[]) {
 }
 
 watch(isEditMat, (newIsEditMat) => {
+    isError.value = false
     isEdit.value = newIsEditMat
     updateMatStr(rotMat.value)
     if (newIsEditMat) {

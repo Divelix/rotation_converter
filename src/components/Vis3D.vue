@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { Axes } from '../types'
 import * as Constants from '@/const';
-import { BufferGeometry, CylinderGeometry, Group, Line, LineBasicMaterial, Matrix3, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Quaternion, Scene, Vector3, WebGLRenderer, type ColorRepresentation } from 'three'
+import { BufferGeometry, CylinderGeometry, Group, Line, LineBasicMaterial, Matrix4, Mesh, MeshBasicMaterial, PerspectiveCamera, Scene, Vector3, WebGLRenderer, type ColorRepresentation } from 'three'
 import { onMounted, ref, inject, watch, type Ref, type ShallowRef, computed, type WritableComputedRef, shallowRef } from 'vue'
 import { OrbitControls } from 'three/examples/jsm/Addons.js';
+import { quaternionToRows } from '@/utils/rotation'
 import Snap from './Snap.vue'
 
 // Constants
@@ -114,24 +115,15 @@ function resetCamera() {
 }
 
 function updateRot() {
-  rotFrame.updateMatrix()
-  rotMat.value = new Matrix3().setFromMatrix4(rotFrame.matrix).elements
+  rotMat.value = quaternionToRows(rotFrame.quaternion)
   quat.value = rotFrame.quaternion.toArray()
 }
 
-watch(isMatApply, (newMatApply) => {
-  if (!newMatApply) return
-  const mat3 = new Matrix3().fromArray(rotMat.value)
-  const mat4 = new Matrix4().setFromMatrix3(mat3)
-  rotFrame.setRotationFromMatrix(mat4)
+watch([isMatApply, isQuatApply], ([applyMat, applyQuat]) => {
+  if (!applyMat && !applyQuat) return
+  rotFrame.quaternion.fromArray(quat.value)
   updateRot()
   isMatApply.value = false
-})
-
-watch(isQuatApply, (newQuatApply) => {
-  if (!newQuatApply) return
-  rotFrame.setRotationFromQuaternion(new Quaternion().fromArray(quat.value))
-  updateRot()
   isQuatApply.value = false
 })
 

@@ -5,13 +5,11 @@ import IconEdit from './icons/IconEdit.vue';
 import IconYes from './icons/IconYes.vue';
 import IconNo from './icons/IconNo.vue';
 import ActionButton from './ActionButton.vue';
-import { Quaternion } from 'three';
+import { parseQuaternion } from '@/utils/rotation';
 import { ToastType } from '@/types';
 import * as Constants from '@/const';
 
 const COPY_TEXT = "Copied quaternion to clipboard"
-const PARSE_ERROR_TEXT = "Quaternion parsing error"
-const NORM_ERROR_TEXT = "Quaternion must be normalized"
 
 const isEdit: ShallowRef<Boolean> = inject("isEdit")!
 const toastMsg: ShallowRef<String> = inject("toastMsg")!
@@ -46,42 +44,20 @@ const copyQuat = () => {
 }
 const openEdit = () => isEditQuat.value = true
 const closeEdit = () => isEditQuat.value = false
-const parse4floats = (input: String): number[] | null => {
-    const regex: RegExp = /[-+]?[0-9]*\.?[0-9]+([eE][-+]?[0-9]+)?/g;
-    const matches: RegExpMatchArray | null = input.match(regex);
-    if (!matches) return null
-    const nums = matches.map(match => parseFloat(match));
-    if (nums.length != 4) return null
-    return nums
-}
-
-const isNormalized = (nums: number[]): boolean => {
-    const quat = new Quaternion().fromArray(nums)
-    return Math.abs(quat.lengthSq() - 1) < Constants.SMALL_NUMBER
-}
 
 function applyQuat() {
-    const nums = parse4floats(quatStr.value) // parse numbers from string
-    if (!nums) {
-        // throw SyntaxError("Parse error: matrix format is incorrect")
-        toastMsg.value = PARSE_ERROR_TEXT
+    const result = parseQuaternion(quatStr.value)
+    if ('error' in result) {
+        toastMsg.value = result.error
         toastType.value = ToastType.ERROR
         isError.value = true
-    }
-    const isNorm = isNormalized(nums!) // check if correct rotation matrix  
-    if (!isNorm) {
-        // throw SyntaxError("Rotation matrix MUST be orthonormal")
-        toastMsg.value = NORM_ERROR_TEXT
-        toastType.value = ToastType.ERROR
-        isError.value = true
-    }
-    if (!isError.value) {
-        quat.value = nums!
-        isEditQuat.value = false
-        isQuatApply.value = true
-    } else {
         setTimeout(() => isError.value = false, 1000)
+        return
     }
+
+    quat.value = result.quaternion.toArray()
+    isEditQuat.value = false
+    isQuatApply.value = true
 }
 
 function updateQuatStr(nums: number[]) {
@@ -97,6 +73,7 @@ function updateQuatStr(nums: number[]) {
 }
 
 watch(isEditQuat, (newIsEditQuat) => {
+    isError.value = false
     isEdit.value = newIsEditQuat
     updateQuatStr(quat.value)
     if (newIsEditQuat) {
