@@ -31,7 +31,7 @@ Start a new session with this prompt, changing the number as needed.
 - [x] Plan 11 — Add Euler angles
 - [x] Plan 12 — Add export formats, precision and quaternion ordering
 - [x] Plan 13 — Add shareable rotation URLs
-- [ ] Plan 14 — Add undo and redo
+- [x] Plan 14 — Add undo and redo
 - [ ] Plan 15 — Add custom snap angles
 - [ ] Plan 16 — Add axis labels to the viewport
 
@@ -245,6 +245,11 @@ Each plan below starts from the completed core roadmap. Reuse the rotation model
 - Add accessible buttons and platform-appropriate shortcuts. Preserve native text undo in editors. Clear redo after a new command and avoid duplicate history entries.
 
 **Acceptance checks** Test mixed local/global operations, reset, undo to initial state, redo, branching, history limits and native editor undo.
+
+**Handoff — 2026-12-12**
+
+- `useRotation` provides `undo`, `redo`, `canUndo` and `canRedo` over up to 100 frozen orientation snapshots. `initializeRotation` starts history at the opening link. Later valid link changes are undoable.
+- All 62 tests, build, lint and formatting checks passed. Chromium verified keyboard and button history, native draft undo, initial links and layout at 320–1280px. Vite still warns about bundle size.
 
 ## Plan 15 — Add custom snap angles
 

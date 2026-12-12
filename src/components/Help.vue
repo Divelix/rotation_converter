@@ -67,6 +67,14 @@ const active = shallowRef(false)
           <td>Reset</td>
           <td>Space / R / C</td>
         </tr>
+        <tr>
+          <td>Undo rotation</td>
+          <td>Ctrl/Cmd + Z</td>
+        </tr>
+        <tr>
+          <td>Redo rotation</td>
+          <td>Ctrl/Cmd + Shift + Z or Ctrl + Y</td>
+        </tr>
       </table>
     </div>
     <div>

@@ -5,7 +5,7 @@ import IconReset from './icons/IconReset.vue'
 import CoordControl from './CoordControl.vue'
 
 const { isEditing } = useEditors()
-const { isLocal } = useRotation()
+const { isLocal, undo, redo, canUndo, canRedo } = useRotation()
 defineEmits<{ reset: [] }>()
 </script>
 
@@ -27,6 +27,10 @@ defineEmits<{ reset: [] }>()
       <IconReset />
     </button>
   </fieldset>
+  <div class="history">
+    <button :disabled="isEditing || !canUndo" @click="undo">Undo</button>
+    <button :disabled="isEditing || !canRedo" @click="redo">Redo</button>
+  </div>
 </template>
 
 <style scoped>
@@ -61,7 +65,28 @@ button {
   background-color: var(--c-btn-bg);
 }
 
-button:hover {
+.history {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.history button {
+  width: auto;
+  height: auto;
+  border-radius: var(--cont-border-radius);
+  font: inherit;
+  color: var(--c-text-accent);
+  padding: 0.5rem 1rem;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button:hover:enabled {
   background-color: var(--c-btn-bg-hover);
 }
 

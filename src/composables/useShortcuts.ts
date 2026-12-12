@@ -28,7 +28,12 @@ export function createShortcuts(rotation: ReturnType<typeof useRotation>, reset:
       return false
     }
     if (code === 'AltLeft' || code === 'AltRight') alt.value = true
-    if (event.ctrlKey || event.metaKey || event.altKey) return false
+    if (event.altKey) return false
+    if (event.ctrlKey || event.metaKey) {
+      if (code === 'KeyZ') return event.shiftKey ? rotation.redo() : rotation.undo()
+      if (event.ctrlKey && !event.shiftKey && code === 'KeyY') return rotation.redo()
+      return false
+    }
     switch (code) {
       case 'KeyC':
       case 'KeyR':

@@ -1,4 +1,12 @@
-import { computed, inject, readonly, ref, shallowRef, type InjectionKey } from 'vue'
+import {
+  computed,
+  inject,
+  readonly,
+  ref,
+  shallowReactive,
+  shallowRef,
+  type InjectionKey,
+} from 'vue'
 import { Quaternion, Vector3 } from 'three'
 import { MAX_SNAP_DENOM, MIN_SNAP_DENOM } from '../const'
 import type { Axis } from '../types'
@@ -8,6 +16,16 @@ const axes = {
   x: new Vector3(1, 0, 0),
   y: new Vector3(0, 1, 0),
   z: new Vector3(0, 0, 1),
+}
+
+export const HISTORY_LIMIT = 100
+type Snapshot = readonly [number, number, number, number]
+
+// Match equivalent signs without losing tiny rotations to dot product rounding.
+function sameOrientation(a: Snapshot, b: Snapshot) {
+  const close = (sign: number) =>
+    a.every((value, i) => Math.abs(value - sign * b[i]) <= 4 * Number.EPSILON)
+  return close(1) || close(-1)
 }
 
 export function createRotation() {
@@ -33,9 +51,32 @@ export function createRotation() {
     currAxis.value = axis
   }
 
-  // Both parsers return a validated quaternion. Keep our own normalized copy.
-  function applyRotation(value: Quaternion) {
+  const past = shallowReactive<Snapshot[]>([])
+  const future = shallowReactive<Snapshot[]>([])
+  const canUndo = computed(() => past.length > 0)
+  const canRedo = computed(() => future.length > 0)
+
+  function initializeRotation(value: Quaternion) {
+    past.length = future.length = 0
     orientation.value = value.clone().normalize()
+  }
+
+  function applyRotation(value: Quaternion) {
+    const next = value.clone().normalize()
+    if (!sameOrientation(quat.value, [next.x, next.y, next.z, next.w])) {
+      past.push(quat.value)
+      if (past.length > HISTORY_LIMIT) past.shift()
+      future.length = 0
+    }
+    orientation.value = next
+  }
+
+  function restore(from: Snapshot[], to: Snapshot[]) {
+    const snapshot = from.pop()
+    if (!snapshot) return false
+    to.push(quat.value)
+    orientation.value = new Quaternion(...snapshot)
+    return true
   }
 
   function rotate(direction: 1 | -1, axis = currAxis.value) {
@@ -61,6 +102,11 @@ export function createRotation() {
     rotate,
     reset,
     applyRotation,
+    initializeRotation,
+    canUndo,
+    canRedo,
+    undo: () => restore(past, future),
+    redo: () => restore(future, past),
   }
 }
 

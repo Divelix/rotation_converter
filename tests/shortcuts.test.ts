@@ -43,3 +43,17 @@ test('temporary axes restore the previous selection across overlapping keys and 
   expect(alt.value).toBe(false)
   expect(rotation.currAxis.value).toBe('z')
 })
+
+test('history shortcuts handle undo and redo only when available', () => {
+  const model = createRotation()
+  const { keydown } = createShortcuts(model, model.reset)
+  const undo = { ...key('KeyZ'), ctrlKey: true }
+  expect(keydown(undo)).toBe(false)
+  model.rotate(1)
+  expect(keydown(undo)).toBe(true)
+  expect(keydown({ ...key('KeyY'), ctrlKey: true })).toBe(true)
+  expect(keydown({ ...key('KeyZ'), metaKey: true })).toBe(true)
+  expect(keydown({ ...key('KeyZ'), metaKey: true, shiftKey: true })).toBe(true)
+  expect(keydown({ ...undo, shiftKey: true })).toBe(false)
+  expect(keydown({ ...undo, altKey: true })).toBe(false)
+})

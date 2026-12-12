@@ -5,14 +5,14 @@ import { useEditors } from '@/composables/useEditors'
 import { useRotation } from '@/composables/useRotation'
 import { parseRotationHash, rotationLink } from '@/utils/rotationLink'
 
-const { quat, applyRotation } = useRotation()
+const { quat, applyRotation, initializeRotation } = useRotation()
 const { copy, isEditing, notify, clear } = useEditors()
 
 function copyLink() {
   copy(rotationLink(window.location.href, quat.value), 'rotation link')
 }
 
-function loadRotation() {
+function loadRotation(initial = false) {
   const hash = window.location.hash
   if (!hash) return
   const result = parseRotationHash(hash)
@@ -22,12 +22,13 @@ function loadRotation() {
     notify('Link ignored. Finish editing before opening a rotation link.', true)
   } else {
     clear()
-    applyRotation(result.quaternion)
+    if (initial) initializeRotation(result.quaternion)
+    else applyRotation(result.quaternion)
   }
 }
 
-onMounted(loadRotation)
-useEventListener(window, 'hashchange', loadRotation)
+onMounted(() => loadRotation(true))
+useEventListener(window, 'hashchange', () => loadRotation())
 </script>
 
 <template>

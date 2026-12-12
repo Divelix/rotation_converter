@@ -42,6 +42,12 @@ Choose 0–15 decimal places for copies. Low precision can make pasted rotations
 
 Select **Copy link** to share the current orientation. The URL fragment uses `#v1=x,y,z,w` with the full-precision normalized quaternion, independent of export format, ordering and precision. Opening the link or navigating between fragments restores that rotation. Invalid links leave the current rotation unchanged. Finish editing before following a link in the same tab.
 
+## Undo and redo
+
+Undo the last rotation with **Ctrl+Z** or **Cmd+Z**. Redo with **Ctrl+Shift+Z**, **Cmd+Shift+Z** or **Ctrl+Y**. In an editor these shortcuts work on the draft.
+
+The app remembers up to 100 orientation changes per tab, starting from identity or the rotation in the opening link. Steps, applied edits, reset and valid link navigation enter history. A new rotation clears redo. Undo leaves the camera, selected axis, snap size, rotation mode and display settings alone.
+
 ## Tech stack
 - Vue 3 Composition API
 - TypeScript
