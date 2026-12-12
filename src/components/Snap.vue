@@ -58,10 +58,11 @@ hr {
 
 .buttons {
     display: flex;
-    flex-direction: column;
 }
 
 button {
+    min-width: 44px;
+    min-height: 32px;
     font-size: 12pt;
     border-width: 0px;
     cursor: pointer;
@@ -79,10 +80,10 @@ button:active {
 }
 
 .plus {
-    border-radius: 50% 50% 0 0;
+    border-radius: 16px 0 0 16px;
 }
 
 .minus {
-    border-radius: 0 0 50% 50%;
+    border-radius: 0 16px 16px 0;
 }
 </style>

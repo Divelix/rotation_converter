@@ -25,18 +25,20 @@ div {
 }
 
 .axis_container {
-    opacity: 50%;
+    border-radius: 24px;
+    width: 44px;
 }
 
 .active {
-    opacity: 100%;
+    box-shadow: 0 0 0 3px var(--c-text-accent);
 }
 
 button {
     font-size: 24pt;
     padding-left: 10px;
     padding-right: 10px;
-    color: var(--c-text-accent);
+    color: black;
+    min-height: 44px;
     border-width: 0px;
     cursor: pointer;
 }
@@ -54,7 +56,7 @@ button {
 }
 
 .x .label {
-    background-color: var(--c-x-t);
+    background-color: var(--c-bg-quat-x);
 }
 
 .x button {
@@ -62,7 +64,7 @@ button {
 }
 
 .y .label {
-    background-color: var(--c-y-t);
+    background-color: var(--c-bg-quat-y);
 }
 
 .y button {
@@ -70,10 +72,11 @@ button {
 }
 
 .z .label {
-    background-color: var(--c-z-t);
+    background-color: var(--c-bg-quat-z);
 }
 
 .z button {
+    color: white;
     background-color: var(--c-z);
 }
 </style>

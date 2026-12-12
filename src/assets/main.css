@@ -2,7 +2,7 @@
 
 #app {
   max-width: 1280px;
-  min-width: 650px;
+  padding: 0 12px 24px;
   margin: 0 auto;
   font-weight: normal;
 }
@@ -34,6 +34,7 @@ h2 {
 .tooltip .tooltiptext {
   line-height: 1.2;
   visibility: hidden;
+  pointer-events: none;
   width: 120px;
   background-color: var(--c-bg-tooltip);
   color: var(--c-text-tooltip);
@@ -41,9 +42,18 @@ h2 {
   padding: 5px 0;
   border-radius: 6px;
   position: absolute;
+  right: 0;
+  bottom: 100%;
   z-index: 1;
 }
 
 .tooltip:hover .tooltiptext {
   visibility: visible;
+}
+
+@media (max-width: 580px) {
+  .tooltip .tooltiptext {
+    right: auto;
+    left: 0;
+  }
 }

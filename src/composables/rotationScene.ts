@@ -38,6 +38,20 @@ export function createFrames() {
     return { fixed, rotating, dispose }
 }
 
+export function createViewportResize(
+    renderer: Pick<WebGLRenderer, 'setDrawingBufferSize'>,
+    camera: PerspectiveCamera,
+    requestRender: () => void,
+) {
+    return (width: number, height: number, pixelRatio: number) => {
+        if (width <= 0 || height <= 0) return
+        renderer.setDrawingBufferSize(width, height, pixelRatio)
+        camera.aspect = width / height
+        camera.updateProjectionMatrix()
+        requestRender()
+    }
+}
+
 export function createRotationScene(canvas: HTMLCanvasElement) {
     let renderer: WebGLRenderer
     try {
@@ -64,6 +78,7 @@ export function createRotationScene(canvas: HTMLCanvasElement) {
         })
     }
 
+    const resize = createViewportResize(renderer, camera, requestRender)
     controls.addEventListener('change', requestRender)
     requestRender()
 
@@ -74,14 +89,6 @@ export function createRotationScene(canvas: HTMLCanvasElement) {
 
     function setTheme(dark: boolean) {
         renderer.setClearColor(dark ? 0x222222 : 0xd8d8d8)
-        requestRender()
-    }
-
-    function resize(width: number, height: number, pixelRatio = window.devicePixelRatio) {
-        if (width <= 0 || height <= 0) return
-        renderer.setDrawingBufferSize(width, height, pixelRatio)
-        camera.aspect = width / height
-        camera.updateProjectionMatrix()
         requestRender()
     }
 

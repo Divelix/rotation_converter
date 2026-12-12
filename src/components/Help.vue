@@ -76,16 +76,6 @@ const active = shallowRef(false)
 </template>
 
 <style scoped>
-.help {
-    position: fixed;
-}
-
-.btn {
-    z-index: 2;
-    top: 25px;
-    right: 25px;
-}
-
 button {
     width: 50px;
     height: 50px;
@@ -106,17 +96,24 @@ button:active {
 }
 
 .content {
-    z-index: 1;
-    top: 15px;
-    right: 15px;
+    position: absolute;
+    z-index: 2;
+    top: 100%;
+    right: 0;
+    width: min(100%, 420px);
+    max-height: 70dvh;
+    overflow: auto;
+    color: var(--c-text-help);
+    border-radius: var(--cont-border-radius);
     border: 1px solid var(--c-table-border);
     background-color: var(--c-table-bg);
-    padding: 0 70px 20px 70px;
+    padding: 12px;
     display: flex;
     flex-direction: column;
 }
 
 table {
+    width: 100%;
     border-collapse: collapse;
     line-height: 1;
     color: var(--c-text-help)

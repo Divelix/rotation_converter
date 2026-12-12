@@ -11,14 +11,15 @@ defineEmits<{ reset: [] }>()
 
 <template>
     <fieldset class="vis_controls" :disabled="isEditing">
-        <div class="tooltip">
+        <label class="tooltip">
             <input type="checkbox" aria-label="Local rotation" v-model="isLocal">
+            Local
             <span class="tooltiptext">
                 Rotation mode: <br>
                 on = local <br>
                 off = global
             </span>
-        </div>
+        </label>
         <CoordControl axis="x" />
         <CoordControl axis="y" />
         <CoordControl axis="z" />
@@ -36,6 +37,11 @@ defineEmits<{ reset: [] }>()
     flex-direction: column;
     justify-content: space-evenly;
     align-items: center;
+}
+
+.vis_controls .tooltip {
+    display: grid;
+    justify-items: center;
 }
 
 .vis_controls input[type="checkbox"] {
@@ -61,5 +67,11 @@ button:hover {
 
 button:active {
     background-color: var(--c-btn-bg-active);
+}
+
+@media (max-width: 580px) {
+    .vis_controls {
+        flex-direction: row;
+    }
 }
 </style>

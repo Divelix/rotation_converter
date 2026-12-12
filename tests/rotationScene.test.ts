@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
-import { Line, Mesh, Vector3 } from 'three'
-import { createFrames } from '../src/composables/rotationScene'
+import { Line, Mesh, PerspectiveCamera, Vector3 } from 'three'
+import { createFrames, createViewportResize } from '../src/composables/rotationScene'
 
 test('fixed reference and rotating arms share the original camera-space convention', () => {
     const { fixed, rotating, dispose } = createFrames()
@@ -32,4 +32,21 @@ test('frame teardown disposes each geometry and material', () => {
     })
     dispose()
     expect(released).toBe(12)
+})
+
+test('viewport resizing synchronizes the drawing buffer and projection before rendering', () => {
+    const camera = new PerspectiveCamera(45, 2)
+    const buffers: number[][] = []
+    const renderer = { setDrawingBufferSize: (...size: number[]) => { buffers.push(size) } }
+    let renders = 0
+    const resize = createViewportResize(renderer, camera, () => {
+        expect(camera.aspect).toBe(1)
+        expect(camera.projectionMatrix.elements[0]).toBe(camera.projectionMatrix.elements[5])
+        renders++
+    })
+    resize(0, 0, 1)
+    resize(296, 296, 2)
+    resize(500, 500, 1)
+    expect(buffers).toEqual([[296, 296, 2], [500, 500, 1]])
+    expect(renders).toBe(2)
 })

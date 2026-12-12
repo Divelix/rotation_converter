@@ -24,7 +24,7 @@ Start a new session with this prompt, changing the number as needed.
 - [x] Plan 4 — Consolidate editors and clipboard feedback
 - [x] Plan 5 — Isolate rendering and manage WebGL resources
 - [x] Plan 6 — Fix keyboard handling and accessible controls
-- [ ] Plan 7 — Make the layout and viewport responsive
+- [x] Plan 7 — Make the layout and viewport responsive
 - [ ] Plan 8 — Tighten types and remove unused code
 - [ ] Plan 9 — Standardize formatting and linting
 - [ ] Plan 10 — Add axis-angle and rotation vector conversion
@@ -152,6 +152,11 @@ Start a new session with this prompt, changing the number as needed.
 - Preserve touch orbit interaction and allow page scrolling outside the viewport.
 
 **Acceptance checks** Inspect widths of 320, 390, 768 and 1280 CSS pixels in both themes. Check no horizontal page overflow, overlap or stretched axes. Resize during editing and confirm the draft and orientation survive.
+
+**Handoff — 2026-12-12**
+
+- The header, controls, Help and editors reflow on narrow screens. Snap controls sit below the square preview. `Vis3D.vue` uses VueUse resize and pixel ratio observers scoped to the component. `rotationScene.ts` synchronizes the drawing buffer and projection via `createViewportResize`.
+- `bun test` (31 passed) and `bun run build` passed. Chromium verified both themes at 320, 390, 768 and 1280 px, editing through resizes, Help, hover, touch orbit, page scrolling and 2× pixel density. Vite still warns about bundle size.
 
 ## Plan 8 — Tighten types and remove unused code
 

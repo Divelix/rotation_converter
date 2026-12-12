@@ -51,52 +51,57 @@ provide("isDark", useDark())
 
 <style scoped>
 header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 1rem 0;
   text-align: center;
-  line-height: 3;
 }
 
-main {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-evenly;
-  align-items: center;
-  gap: 15px;
+h1 {
+  margin-right: auto;
+  font-size: clamp(1.5rem, 5vw, 2rem);
 }
 
-.vis {
-  padding-left: 55px;
-  display: flex;
-  place-content: center;
-  gap: 1em;
-}
-
-.snap {
-  display: flex;
-  place-content: center;
-  align-items: center;
-}
-
+main,
 .repr {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 20px;
 }
 
-@media (min-width: 1280px) {
-  main {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-evenly;
+.vis {
+  display: grid;
+  width: min(100%, 566px);
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.repr {
+  width: min(100%, 566px);
+  align-items: stretch;
+}
+
+@media (max-width: 580px) {
+  h1 {
+    width: 100%;
   }
 
   .vis {
-    padding-left: 0px;
+    grid-template-columns: minmax(0, 500px);
+    justify-content: center;
   }
+}
 
-  .repr {
-    width: auto;
-    flex-direction: column;
-    align-items: center;
+@media (min-width: 1180px) {
+  main {
+    flex-direction: row;
+    justify-content: space-evenly;
+    align-items: flex-start;
   }
 }
 </style>

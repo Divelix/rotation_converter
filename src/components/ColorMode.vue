@@ -20,10 +20,7 @@ const toggleDark = useToggle(isDark)
 
 <style scoped>
 .mode {
-    position: fixed;
-    z-index: 1;
-    top: 33px;
-    right: 125px;
+    display: flex;
 }
 
 button {

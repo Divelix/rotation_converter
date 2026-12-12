@@ -30,8 +30,8 @@ function normalize(text: string) {
 }
 
 .axis-value {
-    padding: 10px;
-    font-size: 20pt;
+    padding: 8px min(1vw, 8px);
+    font-size: clamp(16px, 5vw, 26px);
 }
 
 .axis-label {

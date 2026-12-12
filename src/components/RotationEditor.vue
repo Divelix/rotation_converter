@@ -103,13 +103,17 @@ function normalize() {
 }
 
 .content {
+    width: 100%;
+    justify-content: center;
     display: flex;
     gap: 1em;
     align-items: center;
 }
 
 .draft {
-    width: 360px;
+    width: min(100%, 360px);
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 textarea {
@@ -137,5 +141,15 @@ textarea {
 
 textarea[aria-invalid="true"] {
     border-color: var(--c-error);
+}
+
+@media (max-width: 580px) {
+    .content {
+        flex-direction: column;
+    }
+
+    .action-buttons {
+        flex-direction: row;
+    }
 }
 </style>

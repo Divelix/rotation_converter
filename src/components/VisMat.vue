@@ -33,6 +33,6 @@ table {
 
 td {
     padding: 8px;
-    font-size: 20pt;
+    font-size: clamp(18px, 6vw, 26px);
 }
 </style>

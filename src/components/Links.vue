@@ -15,10 +15,7 @@ const isActive = shallowRef(false)
 
 <style scoped>
 .links {
-    position: fixed;
-    z-index: 1;
-    top: 35px;
-    right: 85px;
+    display: flex;
 }
 
 a {

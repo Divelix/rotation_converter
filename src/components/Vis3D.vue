@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useDevicePixelRatio, useResizeObserver } from '@vueuse/core'
 import { useRotation } from '@/composables/useRotation'
 import { createRotationScene } from '@/composables/rotationScene'
 import { onMounted, onBeforeUnmount, ref, inject, watch, type WritableComputedRef } from 'vue'
@@ -17,6 +18,15 @@ const canvas = ref<HTMLCanvasElement | null>(null)
 const unavailable = ref(false)
 let scene: ReturnType<typeof createRotationScene> = null
 
+const { pixelRatio } = useDevicePixelRatio()
+function resize() {
+  const element = canvas.value
+  if (element) scene?.resize(element.clientWidth, element.clientHeight, pixelRatio.value)
+}
+
+// Both VueUse observers are scoped to this component.
+useResizeObserver(canvas, resize)
+watch(pixelRatio, resize)
 watch(isDark, dark => scene?.setTheme(dark))
 watch(quat, value => scene?.setOrientation(value))
 
@@ -41,7 +51,7 @@ onMounted(() => {
   }
   scene.setTheme(isDark.value)
   scene.setOrientation(quat.value)
-  scene.resize(canvas.value.clientWidth, canvas.value.clientHeight)
+  resize()
 })
 
 onBeforeUnmount(() => {
@@ -63,48 +73,16 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.container {
-  position: relative;
-}
-
 .snap {
-  position: absolute;
-  top: 20px;
-  right: 20px;
   display: flex;
-  place-content: center;
+  justify-content: center;
   align-items: center;
   gap: 0.5em;
+  margin-top: 10px;
 }
 
-span {
-  font-size: 20pt;
-}
-
-.coord {
-  font-size: 30pt;
-  width: 50px;
-  height: 50px;
-  margin: 10px;
-}
-
-.sign {
-  font-size: 20pt;
-  width: 30px;
-  height: 30px;
-  margin: 10px;
-}
-
-.x {
-  color: var(--c-x)
-}
-
-.y {
-  color: var(--c-y)
-}
-
-.z {
-  color: var(--c-z)
+canvas {
+  display: block;
 }
 
 .fallback {
@@ -116,8 +94,9 @@ span {
 }
 
 .fallback, canvas {
-  width: 500px;
-  height: 500px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
   border-radius: var(--cont-border-radius);
 }
 </style>
