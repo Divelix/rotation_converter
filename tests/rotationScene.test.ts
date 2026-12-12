@@ -57,3 +57,44 @@ test('viewport resizing synchronizes the drawing buffer and projection before re
   ])
   expect(renders).toBe(2)
 })
+
+test('fixed labels stay on visible rays through frame rotations, orbit and resizing', () => {
+  const { projectLabels, rotating, dispose } = createFrames()
+  const camera = new PerspectiveCamera(45, 1)
+  camera.position.set(2, 2, 2)
+  camera.lookAt(0, 0, 0)
+  camera.updateMatrixWorld()
+  const labels = projectLabels(camera, 500, 500)
+  expect(labels.map((label) => label.name)).toEqual(['X', 'Y', 'Z'])
+  expect(labels[0].left).toBeLessThan(250)
+  expect(labels[1].left).toBeGreaterThan(250)
+  expect(labels[2].top).toBeCloseTo(18)
+  rotating.rotation.set(1, 2, 3)
+  expect(projectLabels(camera, 500, 500)).toEqual(labels)
+
+  // Two reference axes now project to the same ray.
+  camera.position.set(2, 0, -2)
+  camera.lookAt(0, 0, 0)
+  camera.updateMatrixWorld()
+  const [x, y, z] = projectLabels(camera, 296, 296)
+  expect(x.top).toBeCloseTo(148)
+  expect(y.top).toBeCloseTo(148)
+  expect(Math.abs(x.left - y.left)).toBeGreaterThanOrEqual(26)
+  for (const label of [x, y, z]) {
+    expect(label.left).toBeWithin(13, 283)
+    expect(label.top).toBeWithin(13, 283)
+  }
+  dispose()
+})
+
+test('end-on axes stay finite even when the viewport shrinks', () => {
+  const { projectLabels, dispose } = createFrames()
+  const camera = new PerspectiveCamera(45, 1)
+  camera.position.set(0, 0, 3)
+  camera.updateMatrixWorld()
+  expect(projectLabels(camera, 36, 36)).toEqual([])
+  for (const { left, top } of projectLabels(camera, 48, 48)) {
+    expect(Number.isFinite(left) && Number.isFinite(top)).toBe(true)
+  }
+  dispose()
+})

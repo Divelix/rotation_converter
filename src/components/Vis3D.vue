@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useDevicePixelRatio, useResizeObserver } from '@vueuse/core'
 import { useRotation } from '@/composables/useRotation'
-import { createRotationScene } from '@/composables/rotationScene'
+import { createRotationScene, type AxisLabel } from '@/composables/rotationScene'
 import { useTheme } from '@/composables/useTheme'
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import Snap from './Snap.vue'
@@ -16,6 +16,7 @@ const isAlt = useShortcuts(() => emit('reset'))
 defineExpose({ resetCamera })
 const isDark = useTheme()
 const canvas = ref<HTMLCanvasElement | null>(null)
+const labels = ref<AxisLabel[]>([])
 const unavailable = ref(false)
 let scene: ReturnType<typeof createRotationScene> = null
 
@@ -45,7 +46,9 @@ function handleScroll(event: WheelEvent) {
 
 onMounted(() => {
   if (!canvas.value) return
-  scene = createRotationScene(canvas.value)
+  scene = createRotationScene(canvas.value, (positions) => {
+    labels.value = positions
+  })
   if (!scene) {
     unavailable.value = true
     return
@@ -66,14 +69,26 @@ onBeforeUnmount(() => {
     <p v-if="unavailable" class="fallback" role="status">
       WebGL is unavailable. You can still edit and convert rotations.
     </p>
-    <canvas
-      aria-label="Rotation preview"
-      v-else
-      width="500"
-      height="500"
-      ref="canvas"
-      @wheel="handleScroll"
-    ></canvas>
+    <div v-else class="viewport">
+      <canvas
+        aria-label="Rotation preview"
+        width="500"
+        height="500"
+        ref="canvas"
+        @wheel="handleScroll"
+      ></canvas>
+      <span
+        v-for="label in labels"
+        :key="label.name"
+        class="axis-label"
+        :style="{
+          left: label.left + 'px',
+          top: label.top + 'px',
+          borderColor: 'var(--c-' + label.name.toLowerCase() + ')',
+        }"
+        >{{ label.name }}</span
+      >
+    </div>
     <div class="snap">
       <Snap :is-alt="isAlt" />
     </div>
@@ -81,6 +96,27 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.viewport {
+  position: relative;
+}
+
+.axis-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  user-select: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid;
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: bold;
+  color: var(--c-text-accent);
+  background: var(--c-bg-tooltip);
+}
+
 .snap {
   flex-wrap: wrap;
   display: flex;

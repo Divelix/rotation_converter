@@ -33,7 +33,7 @@ Start a new session with this prompt, changing the number as needed.
 - [x] Plan 13 — Add shareable rotation URLs
 - [x] Plan 14 — Add undo and redo
 - [x] Plan 15 — Add custom snap angles
-- [ ] Plan 16 — Add axis labels to the viewport
+- [x] Plan 16 — Add axis labels to the viewport
 
 ## Plan 1 — Correct conversion and input validation
 
@@ -269,3 +269,8 @@ Each plan below starts from the completed core roadmap. Reuse the rotation model
 - Reuse the existing scene lifecycle and on-demand redraws. Release any created textures, materials and DOM overlays.
 
 **Acceptance checks** Inspect several camera angles on mobile and desktop. Confirm labels track the correct axes, never intercept controls, and leave the viewport idle between interactions.
+
+**Handoff — 2026-12-12**
+
+- `createRotationScene` projects fixed axis tips during on-demand renders. `Vis3D.vue` owns the pointer-transparent labels and removes them on unmount.
+- All 66 tests, lint, formatting and build passed. Chromium verified several camera angles, resize, light and dark themes, pointer handling, idle frames and teardown at 320px and 1280px. Vite still warns about bundle size.

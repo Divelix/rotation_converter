@@ -2,6 +2,10 @@
 
 Rotation converter is a web page that allows to easily adjust rotation in 3D view and set/get rotation in various mathematical representations.
 
+## Reading the preview
+
+The thin lines labeled X (red), Y (green) and Z (blue) show the fixed reference axes. The thick arms show the rotated frame in the same colors. Drag the preview to orbit the camera without changing the rotation.
+
 ## Rotation conventions
 
 Rotations are right-handed and active. They rotate column vectors by multiplication on the left (`v′ = R v`). The display, editors and clipboard use matrix rows and default to quaternion order `[x, y, z, w]`.

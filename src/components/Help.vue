@@ -96,6 +96,10 @@ const active = shallowRef(false)
         In Custom mode enter a positive step up to 360° or 2π radians. Snap shortcuts only adjust
         π/n. Each mode remembers its step.
       </p>
+      <p>
+        The thin lines labeled X, Y and Z are the fixed reference axes. The thick arms rotate. Drag
+        to orbit the camera.
+      </p>
       <p>Use the wheel over the preview to rotate the selected axis.</p>
     </div>
   </div>

@@ -13,6 +13,8 @@ import {
 } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 
+export type AxisLabel = { name: string; left: number; top: number }
+
 export function createFrames() {
   const fixed = new Group()
   const rotating = new Group()
@@ -20,9 +22,9 @@ export function createFrames() {
   fixed.add(rotating)
 
   const axes = [
-    { direction: new Vector3(1, 0, 0), color: 0xff0000 },
-    { direction: new Vector3(0, 1, 0), color: 0x00ff00 },
-    { direction: new Vector3(0, 0, 1), color: 0x0000ff },
+    { name: 'X', direction: new Vector3(1, 0, 0), color: 0xff0000 },
+    { name: 'Y', direction: new Vector3(0, 1, 0), color: 0x00ff00 },
+    { name: 'Z', direction: new Vector3(0, 0, 1), color: 0x0000ff },
   ]
   const up = new Vector3(0, 1, 0)
   for (const { direction, color } of axes) {
@@ -46,7 +48,34 @@ export function createFrames() {
     })
   }
 
-  return { fixed, rotating, dispose }
+  function projectLabels(camera: PerspectiveCamera, width: number, height: number) {
+    const labels: AxisLabel[] = []
+    if (width <= 36 || height <= 36) return labels
+    const cx = width / 2
+    const cy = height / 2
+    for (const { name, direction } of axes) {
+      const tip = fixed.localToWorld(direction.clone().multiplyScalar(2)).project(camera)
+      const dx = tip.x * cx
+      const dy = -tip.y * cy
+      // The camera targets the origin. Clip along each axis so its label stays on the line.
+      const scale = 1 / Math.max(1, Math.abs(dx) / (cx - 18), Math.abs(dy) / (cy - 18))
+      const label = { name, left: cx + dx * scale, top: cy + dy * scale }
+      // When two axes project onto the same ray, move the second label toward the origin.
+      const neighbor = labels.find(
+        ({ left, top }) => Math.hypot(left - label.left, top - label.top) < 30
+      )
+      if (neighbor && (dx || dy)) {
+        const radius = Math.max(0, Math.hypot(neighbor.left - cx, neighbor.top - cy) - 30)
+        const shift = scale - radius / Math.hypot(dx, dy)
+        label.left -= dx * shift
+        label.top -= dy * shift
+      }
+      labels.push(label)
+    }
+    return labels
+  }
+
+  return { fixed, rotating, dispose, projectLabels }
 }
 
 export function createViewportResize(
@@ -63,7 +92,10 @@ export function createViewportResize(
   }
 }
 
-export function createRotationScene(canvas: HTMLCanvasElement) {
+export function createRotationScene(
+  canvas: HTMLCanvasElement,
+  setLabels: (labels: AxisLabel[]) => void
+) {
   let renderer: WebGLRenderer
   try {
     renderer = new WebGLRenderer({ canvas, antialias: true })
@@ -86,6 +118,7 @@ export function createRotationScene(canvas: HTMLCanvasElement) {
     pending = requestAnimationFrame(() => {
       pending = undefined
       renderer.render(scene, camera)
+      setLabels(frames.projectLabels(camera, canvas.clientWidth, canvas.clientHeight))
     })
   }
 
