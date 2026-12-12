@@ -28,7 +28,7 @@ Start a new session with this prompt, changing the number as needed.
 - [x] Plan 8 — Tighten types and remove unused code
 - [x] Plan 9 — Standardize formatting and linting
 - [x] Plan 10 — Add axis-angle and rotation vector conversion
-- [ ] Plan 11 — Add Euler angles
+- [x] Plan 11 — Add Euler angles
 - [ ] Plan 12 — Add export formats, precision and quaternion ordering
 - [ ] Plan 13 — Add shareable rotation URLs
 - [ ] Plan 14 — Add undo and redo
@@ -209,6 +209,11 @@ Each plan below starts from the completed core roadmap. Reuse the rotation model
 - Support degrees and radians. Switch units and order without changing orientation. Reuse unit handling for axis-angle if present. Explain non-unique angles near gimbal lock.
 
 **Acceptance checks** Test each order with mixed angles, unit changes and near-singular inputs. Compare orientations after round trips, allowing equivalent Euler triples.
+
+**Handoff — 2026-12-12**
+
+- Added intrinsic Euler conversion in `src/utils/euler.ts` with XYZ as default and fixed [X, Y, Z] component order. Euler and axis-angle editors reuse `AngleSettings.vue` and `src/utils/angles.ts` for independent radians/degrees choices. Rotation vectors stay in radians.
+- All 51 tests, build, lint and formatting checks passed. Chromium verified all six orders, units, edits, clipboard and 320px layout. Vite still warns about bundle size.
 
 ## Plan 12 — Add export formats, precision and quaternion ordering
 

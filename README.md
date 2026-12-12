@@ -20,9 +20,15 @@ Multiplying by the column vector (1, 0, 0) gives (0, 1, 0), so +X rotates to +Y.
 
 ## Axis-angle and rotation vector
 
-Enter axis-angle as `[x, y, z, angle]` with a unit axis and an angle in radians. A rotation vector is the unit axis multiplied by that angle. For example, `[0, 0, 1, 1.57080]` and the rotation vector `[0, 0, 1.57080]` both represent approximately +90° about Z.
+Enter axis-angle as `[x, y, z, angle]` with a unit axis and an angle in radians (default) or degrees. A rotation vector is the unit axis multiplied by the angle in radians. For example, `[0, 0, 1, 1.57080]` and the rotation vector `[0, 0, 1.57080]` both represent approximately +90° about Z.
 
-Display and copy use angles from 0 to π. Identity uses `[1, 0, 0, 0]` and the zero vector. A zero axis is valid only for a zero angle. At π, the first nonzero axis component is positive. Opposite quaternion signs give the same axis-angle and rotation vector.
+Display and copy use angles from 0 to π radians (180°). Identity uses `[1, 0, 0, 0]` and the zero vector. A zero axis is valid only for a zero angle. At π, the first nonzero axis component is positive. Opposite quaternion signs give the same axis-angle and rotation vector.
+
+## Euler angles
+
+Enter and copy Euler angles as `[X, Y, Z]` in radians (default) or degrees. The order selector chooses the sequence of intrinsic rotations about moving axes. For example, XYZ (default) turns about X, then the rotated Y, then the rotated Z. It gives the matrix `Rx(X) Ry(Y) Rz(Z)`. Changing the order or units keeps the orientation and updates the displayed angles. The Euler and axis-angle editors have independent unit selectors.
+
+Different triples can represent the same orientation. Near gimbal lock, when the middle turn approaches ±90°, the outer angles can change sharply. At the singularity, Three.js sets one of them to zero.
 
 ## Tech stack
 - Vue 3 Composition API

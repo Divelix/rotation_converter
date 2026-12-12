@@ -71,8 +71,13 @@ const active = shallowRef(false)
     </div>
     <div>
       <p>
-        Enter axis-angle as [x, y, z, radians] with a unit axis. A rotation vector is the axis
-        multiplied by the angle in radians.
+        Enter axis-angle as [x, y, z, angle] with a unit axis in the selected angle units. A
+        rotation vector is the axis multiplied by the angle in radians.
+      </p>
+      <p>
+        Euler values are always [X, Y, Z]. Order selects intrinsic turns about moving axes. Use
+        radians or degrees. Near gimbal lock (middle angle ±90°), different triples can describe the
+        same orientation.
       </p>
       <p>Use the wheel over the preview to rotate the selected axis.</p>
     </div>

@@ -70,6 +70,7 @@ function clearError() {
 <template>
   <section class="representation">
     <h2>{{ title }}</h2>
+    <slot name="settings" />
     <div class="content" v-if="editing">
       <div class="draft">
         <textarea
