@@ -24,8 +24,13 @@ export function orderedQuaternion([x, y, z, w]: Four, order: QuaternionOrder): F
   return order === 'WXYZ' ? [w, x, y, z] : [x, y, z, w]
 }
 
+function formatNumber(value: number, digits: number) {
+  const rounded = value.toFixed(digits)
+  return rounded.startsWith('-') && Number(rounded) === 0 ? rounded.slice(1) : rounded
+}
+
 export function formatArray(values: readonly number[]) {
-  return '[' + values.map((value) => value.toFixed(COPY_PRECISION)).join(', ') + ']'
+  return '[' + values.map((value) => formatNumber(value, COPY_PRECISION)).join(', ') + ']'
 }
 
 export const MAX_PRECISION = 15
@@ -41,7 +46,7 @@ export function serialize(
     data.kind === 'quaternion'
       ? orderedQuaternion(data.values, format === 'eigen' ? 'WXYZ' : order)
       : data.values
-  const entries = values.map((value) => value.toFixed(digits))
+  const entries = values.map((value) => formatNumber(value, digits))
   if (format === 'eigen') {
     const args = entries.join(', ')
     if (data.kind === 'matrix') return '(Eigen::Matrix3d() << ' + args + ').finished()'

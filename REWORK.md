@@ -226,6 +226,7 @@ Each plan below starts from the completed core roadmap. Reuse the rotation model
 
 - `src/utils/format.ts` exports `serialize` for all five representations. Editor settings control copy format, 0–15 decimal places and quaternion order. Drafts use five-decimal plain arrays, and Eigen quaternions always use WXYZ.
 - Lint, formatting check, all 55 tests and build passed. Chromium verified clipboard formats, unchanged canvas, WXYZ edits and normalization at 320 px. Vite still warns about bundle size.
+- Integration checks found a negative sign on rounded zero in copied matrices. Exports and previews now omit that sign at every precision. All 67 tests, lint, formatting, build and Chromium checks for exports, shared links and undo passed.
 
 ## Plan 13 — Add shareable rotation URLs
 

@@ -1,6 +1,11 @@
 import { test, expect } from 'bun:test'
-import { defaultSettings, orderedQuaternion, serialize } from '../src/utils/format'
-import { parseMatrix, parseQuaternion, normalizationPreview } from '../src/utils/rotation'
+import { defaultSettings, formatArray, orderedQuaternion, serialize } from '../src/utils/format'
+import {
+  parseMatrix,
+  parseQuaternion,
+  normalizationPreview,
+  quaternionToRows,
+} from '../src/utils/rotation'
 
 const matrix = { kind: 'matrix', values: [0, -1, 0, 1, 0, 0, 0, 0, 1] } as const
 const quat = { kind: 'quaternion', values: [0.1, 0.2, 0.3, Math.sqrt(0.86)] } as const
@@ -56,4 +61,22 @@ test('precision is bounded without modifying source values', () => {
   expect(serialize(quat, { ...defaultSettings, precision: -100 })).toBe('[0, 0, 0, 1]')
   expect(serialize(quat, { ...defaultSettings, precision: 150 })).toStartWith('[0.100000000000000,')
   expect(serialize(quat)).toBe(before)
+})
+
+test('rounded zero is unsigned across formats and preview without losing small negative values', () => {
+  const preview = normalizationPreview('0 0 2 2')
+  if (!preview) throw new Error('Missing preview')
+  const rows = quaternionToRows(preview.normalize())
+  expect(serialize({ kind: 'matrix', values: rows })).toBe(serialize(matrix))
+  expect(formatArray([-0.000004, -0.000006])).toBe('[0.00000, -0.00001]')
+
+  for (const format of ['array', 'json', 'numpy', 'eigen'] as const) {
+    for (const precision of [0, 5, 15]) {
+      const options = { ...defaultSettings, format, precision }
+      const step = 10 ** -precision
+      const vector = serialize({ kind: 'vector', values: [-step / 4, -step, 0] }, options)
+      expect(vector).toBe(serialize({ kind: 'vector', values: [0, -step, 0] }, options))
+      expect(vector).toContain((-step).toFixed(precision))
+    }
+  }
 })
